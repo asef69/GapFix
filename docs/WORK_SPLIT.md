@@ -115,6 +115,8 @@ GET /api/gaps/{gap_id}
     "independent_score", "confidence", "confidence_gap" }
 ```
 
+Python access for the backend (proposed by Asef, **Dibya to confirm**): `app/mastery/service.py: get_gap(db, student_id, gap_id) -> dict | None` returning the C3 fields above. Asef's remediation calls it directly instead of going over HTTP.
+
 **C4 — Remediation API** (owner: Asef)
 ```text
 POST /api/remediation  { "gap_id" }

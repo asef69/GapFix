@@ -6,6 +6,23 @@ Scope: backend foundation, document upload and processing, embeddings and retrie
 
 Read first: `CLAUDE.md`, `docs/WORK_SPLIT.md` (ownership + contracts), `docs/TECH_DECISIONS.md`, `.claude/skills/rag-document-intelligence/SKILL.md`, `.claude/skills/backend-integration/SKILL.md`.
 
+## Progress (updated 2026-12-14)
+
+Done on `asef` (backend in `backend/`; 50 tests in `backend/tests/sources/` pass; ruff clean):
+- [x] Day 0: FastAPI skeleton, settings, DB session, Alembic (first migration), identity (C8), error format (C9), Gemini client, all routers registered incl. Dibya's empty ones
+- [x] Day 1: upload validation (type, magic bytes, size, filename), storage, page-preserving extraction, cleaning, page-bounded chunking, background pipeline, document status API
+- [x] Day 2: local embeddings (bge-small via fastembed), Chroma index, concept tagging, evidence API (C2) with `no_reliable_source`, `scripts/eval_retrieval.py`
+- [x] Day 3 backend: remediation (C4) with cache + Gemini fallback + page-reference stripping; page PNG + highlight endpoints (F4)
+- [x] Live smoke test against a running server (SQLite): upload → ready → evidence → remediation → page image
+
+Still to do:
+- [ ] Install PostgreSQL 17, create `gapfix`, set `DATABASE_URL` in `.env`, run `uv run alembic upgrade head`
+- [ ] Add the variable names to `.env.example` (see `docs/TECH_DECISIONS.md`)
+- [ ] Download the OpenStax demo PDFs into `data/demo/`, write `SOURCES.md`, label `retrieval_labels.json`, run the benchmark
+- [ ] Frontend: `/upload` and `/fix/[gapId]` pages + `components/sources/` (after Dibya's skeleton is on `rough`)
+- [ ] Integration: replace the concept stub (`retrieval/concept_source.py`) and gap stub (`remediation/gap_source.py`) with Dibya's real C1/C3
+- [ ] Day 4: helper (P1), `scripts/seed_demo_documents.py`, slides
+
 ---
 
 ## 1. What You Deliver
@@ -96,7 +113,7 @@ POST /api/documents (multipart)
        3. mark low_text pages (likely scanned; no OCR in MVP → excluded from retrieval, reported)
        4. chapter/section: from TOC page ranges; if no TOC → null (never invented)
        5. chunking: split each page by paragraphs into ~800–1,200 chars, 150-char overlap, never across pages
-          chunk_id = "{doc8}-p{page_index:04d}-{n:02d}"
+          chunk_id = "{doc12}-p{page_index:04d}-{n:02d}"
        6. concept tagging (keywords + embedding similarity to concept descriptions; below threshold → null)
        7. embed chunks (fastembed, batch) → Chroma upsert with metadata
   → status=ready (or failed + plain-language error_message)
@@ -117,7 +134,8 @@ search(student_id, concept_id, query_text, k=5):
      embedded with the bge query prefix
   2. Chroma query where {student_id, concept_id}
   3. if < 2 hits: retry where {student_id} only, and mark results "concept_filter_relaxed"
-  4. drop hits below SIMILARITY_MIN (tune on the benchmark; start at 0.55)
+  4. drop hits below SIMILARITY_MIN (tune on the benchmark; default 0.6) and, for relaxed hits,
+     drop chunks tagged with a different concept
   5. re-load every hit from PostgreSQL by chunk_id (PostgreSQL is the truth; Chroma is only the index)
   6. nothing left → { status: "no_reliable_source", items: [] }
 ```

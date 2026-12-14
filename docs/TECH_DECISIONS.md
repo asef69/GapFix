@@ -77,7 +77,7 @@ Package manager:
 Runtime versions:
 - Node.js 22 LTS (installed: v22.15.1)
 - Python 3.12 (pinned via `.python-version`; installed through uv). Several newer Pythons are installed on this machine, but 3.12 has the safest wheel support for chromadb, onnxruntime and pymupdf.
-- PostgreSQL 17 (installed locally as a native Windows service; not on PATH by default)
+- PostgreSQL 17, installed natively on Windows (each developer installs it; not yet installed on Asef's machine as of 2026-12-14). Backend tests don't need it: they run on a temporary SQLite database.
 
 Containerization:
 - [x] no Docker for local MVP development
