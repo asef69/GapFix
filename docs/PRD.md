@@ -52,6 +52,12 @@ This creates several problems:
 4. **Poor feedback loops** — students often review broadly rather than repairing the smallest concept that caused failure.
 5. **Repeated failure** — without a retest, students cannot tell whether remediation fixed the problem.
 
+## 3.1a Motivating Evidence
+
+A randomized field study of roughly 1,000 high school mathematics students (Bastani et al., PNAS 2025; one school in Turkey) found that students with an unrestricted ChatGPT-style assistant did better on assisted practice but worse on the later unassisted exam, while a guarded tutor with hints and safeguards largely avoided that harm. GapFix builds on the second condition: guarded help is fine, but independent performance must be checked afterwards.
+
+This is one school and one subject. Present it with that scope and do not claim it is universal. Sources and exact figures: `docs/PITCH.md`.
+
 ## 3.2 Product Opportunity
 
 AI systems already make answering, summarizing, explaining, and generating academic work easier. GapFix can occupy the complementary position:
@@ -243,6 +249,21 @@ The system should explicitly state that any tool use must comply with the studen
 
 ---
 
+## FR-05a — Guarded Practice Helper (P1)
+
+The system may offer a helper on GapFix-generated practice items.
+
+### Requirements
+- Only for GapFix practice items; never solves arbitrary pasted or uploaded homework.
+- First response is a hint plus a page reference from the student's uploaded material.
+- The full worked solution is shown only after the student submits an attempt or explicitly asks.
+- Worked steps come from the template's deterministic solver; the LLM may only phrase them.
+- Every response shows the retrieved passage and its document/page metadata. When retrieval is unreliable, the helper says so and cites nothing.
+- No free-form chat interface.
+- The core loop must work without the helper; it is the first feature cut under time pressure.
+
+---
+
 ## FR-06 — Independent Verification Assessment
 
 The system shall provide fresh questions designed to test the same concepts without access to assistance.
@@ -285,7 +306,7 @@ The system shall calculate a lightweight concept-level mastery state.
 ### Suggested Initial Rules
 
 ```text
->= 80%  → Mastered
+>= 80%  → Mastered  (user-facing label: "Cleared"; this is the clearance threshold)
 60–79%  → Needs reinforcement
 < 60%   → Learning gap
 ```
@@ -305,6 +326,8 @@ confidence_gap = confidence - independent_score
 ```
 
 Large positive gaps indicate possible overconfidence and deserve stronger review attention.
+
+User-facing copy is framed as feedback, not blame: "You felt 90% sure, you got 50% right."
 
 ---
 
@@ -346,6 +369,7 @@ For a detected gap, the system shall retrieve relevant learning material.
 - relevant passage
 - concise explanation
 - relationship to the identified concept gap
+- (P1) the real uploaded PDF page rendered at the cited page, with the passage highlighted where feasible
 
 ### Hard Rule
 
@@ -740,6 +764,8 @@ The specific framework and provider must be locked in `docs/TECH_DECISIONS.md`.
 
 ## P1 — Should Have
 
+- guarded practice helper (FR-05a)
+- real PDF page view at the cited page
 - warm-up assessment
 - richer gap visualization
 - evaluation dashboard
@@ -763,7 +789,7 @@ Anything beyond P2 should be treated as future work during the hackathon.
 
 - physics
 - chemistry
-- programming
+- programming (considered for the MVP, deferred because answer checking needs sandboxed execution)
 - additional mathematics domains
 - natural-language subjects
 
@@ -843,6 +869,10 @@ It is that GapFix creates a measurable loop between:
 
 > **Finish with AI. Prove it yourself. Fix the gap.**
 
+### Pitch
+
+> **AI can help students finish their homework. GapFix checks whether they actually learned it, and when they haven't, it points them to the right page in their own books.**
+
 ### Demo Hook
 
-> **Homework 9/10. Confidence 90%. Independent mastery 50%. GapFix finds the missing concept, shows the exact page, and retests it.**
+> **Homework 9/10. Confidence 90%. Independent score 55%. GapFix finds the missing concepts, opens the exact page in the student's own textbook, and retests.**

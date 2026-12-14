@@ -24,6 +24,8 @@ The MVP is successful when a judge can experience this loop from beginning to en
 - Topic/concept selection
 - Short diagnostic/warm-up
 - Homework/practice phase
+- (P1) Guarded practice helper: hint + page reference first, worked solution only after an attempt, source passage always shown, GapFix practice items only (see `docs/PITCH.md` D2)
+- (P1) Real uploaded PDF page rendered at the cited page in the fix screen
 - Closed-book **PROVE IT** assessment
 - Fresh questions that are not copies of homework questions
 - Deterministic answer verification for supported question types
@@ -51,7 +53,8 @@ The MVP is successful when a judge can experience this loop from beginning to en
 - Mobile apps
 - LMS integrations
 - Institutional administration
-- AI homework-solving chatbot
+- AI homework-solving chatbot (the guarded helper never solves arbitrary pasted homework)
+- Programming as a subject (deferred; see `docs/PITCH.md` D1)
 - AI cheating detector
 - Plagiarism detector
 - Generic conversational tutor
@@ -157,6 +160,8 @@ The UI shall clearly distinguish normal practice from independent verification.
 
 The MVP does not need to generate or host a full homework system. A lightweight practice state is sufficient.
 
+The guarded helper (P1) follows `docs/PRD.md` FR-05a. If time runs short, reduce it to hint + page reference, or cut it. Never delay PROVE IT, gap, fix, or retest for it.
+
 ### MVP-FR-06 — PROVE IT Assessment
 
 The system shall provide a short independent assessment using fresh questions.
@@ -187,6 +192,8 @@ Suggested initial policy:
 
 These thresholds must be configurable and are product heuristics, not claims of universal educational validity.
 
+User-facing label for `>= 80%` is **Cleared**. Everything below appears on the gap map as a gap with its severity, with plain-language detail such as "strong on linear equations, completing the square needs work".
+
 ### MVP-FR-09 — Confidence Gap
 
 The system shall calculate:
@@ -203,6 +210,8 @@ Independent performance: 50%
 Confidence gap: 40 percentage points
 ```
 
+User-facing copy: "You felt 90% sure, you got 50% right." Framed as feedback, not blame.
+
 ### MVP-FR-10 — Source-Grounded Remediation
 
 For each detected gap, the system shall retrieve the most relevant passage from the uploaded learning material.
@@ -213,6 +222,7 @@ The result must show:
 - page number
 - retrieved passage
 - short explanation of why the passage is relevant
+- (P1) the real PDF page from the upload, opened at the cited page
 
 ### MVP-FR-11 — Retest
 
@@ -417,16 +427,16 @@ Report:
 
 ### B. Retrieval Evaluation
 
-For a small benchmark, record:
+Hand-label topic/concept coverage for a few chapters of the demo resources (concept → expected page(s)). Then, for each labeled concept, record:
 - expected source page
 - expected concept
 - retrieved top-k pages/chunks
 
-Report simple retrieval accuracy such as Recall@K where meaningful.
+Report how often retrieval finds the right page (top-1 and top-3).
 
 ### C. Prototype User Study
 
-Target approximately 5–8 volunteers/classmates if time permits.
+Target approximately 5–8 volunteers/classmates, run through the full loop.
 
 Record:
 - practice/homework score
@@ -497,7 +507,7 @@ Deliver:
 ### Day 2 — Assessment + Gap Detection
 
 Deliver:
-- question templates
+- question templates + per-template tests (question quality is the biggest product risk)
 - deterministic checking
 - warm-up
 - PROVE IT assessment
@@ -513,6 +523,7 @@ Deliver:
 - retest
 - mastery update
 - frontend integration
+- guarded helper, only if the loop above already works end to end
 
 ### Day 4 — Winner Mode
 
@@ -530,39 +541,52 @@ Do not start major new features on Day 4.
 
 ---
 
-## 14. MVP Demo Story
+## 14. MVP Demo Story (3 minutes)
 
-Open on:
+A student finishes algebra homework with AI help and feels confident.
 
 ```text
 Homework score: 9/10
 Confidence: 90%
-Independent score: 5/10
 ```
 
 Ask:
 
 > "The student got the homework right. But did they actually learn it?"
 
-Then demonstrate:
+Then demonstrate, with the confidence reveal and the page-level fix early:
 
 ```text
-PROVE IT
+PROVE IT (fresh, closed-book)
   ↓
-Gap: Quadratic Formula
+55% — "You felt 90% sure, you got 55% right."
   ↓
-Exact textbook page
+Gap map: linear equations Cleared; quadratic formula + completing the square are gaps
   ↓
-Focused repair
+Open a gap → the student's own textbook at the exact page
   ↓
-Fresh retest
+Focused repair grounded in that passage
   ↓
-8/10
+Fresh retest → 40% → 80% on that concept
 ```
 
 End with:
 
 > **Finish with AI. Prove it yourself. Fix the gap.**
+
+Every number on screen must come from real application state (seeded data is fine; hardcoded UI numbers are not).
+
+---
+
+## 14a. Top Risks
+
+| Risk | Mitigation |
+|---|---|
+| Bad or too-easy questions make every gap meaningless | Deterministic templates with validated difficulty; per-template tests; manual spot-check before the demo |
+| Retrieval fails live | Retrieval built first; known-good demo PDF pre-ingested; labeled retrieval benchmark; explicit "no reliable source" state instead of a fake citation |
+| Looks like another study-mode wrapper | Confidence reveal and page-level fix shown early; no chat UI |
+| Study overstated | Present it as one school, one subject (`docs/PITCH.md`) |
+| Helper consumes build time | P1, cut first |
 
 ---
 

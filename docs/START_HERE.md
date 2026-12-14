@@ -8,13 +8,14 @@ Create/open the repository at its root and make sure these files exist:
 - `SKILLS.md`
 - `.claude/settings.json`
 - `.claude/skills/...`
+- `docs/PITCH.md`
 - `docs/PRODUCT_SPEC.md`
 - `docs/PRD.md`
 - `docs/MVP.md`
 - `docs/TECH_DECISIONS.md`
 - `docs/DEFINITION_OF_DONE.md`
 
-Claude Code reads `CLAUDE.md` at session start and supports skills, hooks, MCP, and subagents as extensibility mechanisms. Use project settings for team-shared permissions/hooks and local settings for personal overrides. citeturn717470search0turn172286search0
+Claude Code reads `CLAUDE.md` at session start and supports skills, hooks, MCP, and subagents as extensibility mechanisms. Use project settings for team-shared permissions/hooks and local settings for personal overrides.
 
 ## 1. Create the Git repository
 
@@ -46,7 +47,7 @@ Only include variables actually required by the chosen stack.
 ## 4. Select the demo content
 
 Choose:
-- one algebra topic set
+- one algebra topic set (programming is deferred; see `docs/PITCH.md` D1)
 - one structured syllabus/course map
 - 2–3 openly licensed or otherwise legally usable resources
 - one known-good PDF for the demo
@@ -86,13 +87,13 @@ Before implementation, use a planning session and ask Claude to:
 - write an implementation plan
 - not change production code yet
 
-Claude Code supports a plan permission mode that lets it explore and propose a plan before implementation. citeturn172286search1
+Claude Code supports a plan permission mode that lets it explore and propose a plan before implementation.
 
 ## 8. First implementation command
 
 Use a task such as:
 
-"Read CLAUDE.md, AGENTS.md, SKILLS.md, docs/PRODUCT_SPEC.md, docs/TECH_DECISIONS.md, and docs/DEFINITION_OF_DONE.md. Inspect the repository. Do not implement anything yet. Produce a concrete plan for M0 and M1, including architecture, database changes, APIs, tests, dependencies, and risks. Stop after the plan."
+"Read CLAUDE.md, AGENTS.md, SKILLS.md, docs/PITCH.md, docs/PRODUCT_SPEC.md, docs/TECH_DECISIONS.md, and docs/DEFINITION_OF_DONE.md. Inspect the repository. Do not implement anything yet. Produce a concrete plan for M0 and M1, including architecture, database changes, APIs, tests, dependencies, and risks. Stop after the plan."
 
 ## 9. Keep Claude disciplined
 

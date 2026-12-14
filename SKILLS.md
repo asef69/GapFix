@@ -70,6 +70,7 @@ Keep task-specific procedures inside skills.
 
 Claude should also consult these before implementation:
 
+- `docs/PITCH.md` — canonical pitch, evidence, demo story, risks, and pitch-level decisions (authoritative where docs conflict)
 - `docs/PRD.md` — full product requirements and product behavior
 - `docs/MVP.md` — hackathon MVP scope, acceptance criteria, and delivery boundaries
 - `docs/PRODUCT_SPEC.md` — concise product definition

@@ -105,9 +105,19 @@ The visual hierarchy should emphasize:
 4. exact remediation source
 5. retest improvement
 
-Use accessible status labels alongside visual indicators.
+Use accessible status labels alongside visual indicators ("Cleared", "Needs reinforcement", "Learning gap").
 Keep critical actions obvious.
 Do not bury the PROVE IT step.
+
+## Practice Helper Rules (P1)
+
+The helper is guarded, not a chatbot:
+- only GapFix-generated practice items
+- hint + page reference first; full worked solution only after an attempt or explicit request
+- worked steps from the deterministic solver; the LLM only phrases them
+- every response carries a retrieved passage with page metadata, or an explicit "no reliable source" state
+- no free-form chat input
+- build it only after the PROVE IT → gap → fix → retest loop works; cut it first under time pressure
 
 ## Backend Agent Rules
 

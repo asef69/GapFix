@@ -5,7 +5,9 @@
 GapFix is an AI-resilient learning verification system for students in an AI-powered academic environment.
 
 Core promise:
-> AI can help you finish the work. GapFix checks whether you actually learned it.
+> AI can help you finish the work. GapFix checks whether you actually learned it — and when you haven't, it points you to the right page in your own books.
+
+Canonical pitch, evidence, demo story, and pitch-level decisions (D1–D7): `docs/PITCH.md`. Where older docs conflict with those decisions, `docs/PITCH.md` wins.
 
 GapFix does not fight AI usage. It verifies whether the student can independently demonstrate the underlying concepts after completing work with whatever tools their course permits.
 
@@ -13,9 +15,11 @@ GapFix does not fight AI usage. It verifies whether the student can independentl
 
 Core loop:
 
-Student selects topic → uploads learning materials → warm-up → homework/practice → closed-book independent verification → confidence capture → concept-level gap detection → source-grounded remediation → fresh retest → mastery update.
+Student selects topic → uploads learning materials → warm-up → homework/practice (optional guarded helper) → closed-book independent verification → confidence capture → concept-level gap detection → source-grounded remediation → fresh retest → mastery update.
 
 The end-to-end loop is the product. Do not add features that weaken or delay this loop.
+
+Priority inside the loop: PROVE IT → confidence → gap → fix → retest is P0. The practice helper is P1 and is the first thing to thin or cut if time runs short. GapFix checks the result however the homework was done, so the loop must work without the helper.
 
 ## 3. MVP Scope
 
@@ -27,12 +31,24 @@ Default MVP scope:
 - One student flow from onboarding to retest.
 - Concept-level mastery/gap visualization.
 - Source-grounded retrieval from uploaded documents.
+- P1: guarded practice helper (see below).
+- P1: render the real uploaded PDF page at the cited page in the fix screen.
+
+Guarded practice helper (P1) rules:
+- Works only on GapFix-generated practice items, never on arbitrary pasted homework.
+- Hint-first: a hint plus a page reference from the uploaded material.
+- Full worked solution only after the student submits an attempt or explicitly asks.
+- Worked solution steps come from the template's deterministic solver; the LLM may only phrase them.
+- Every response shows the retrieved passage and page; if nothing reliable is found, say so and cite nothing.
+- No free-form chat box.
+
+Programming as a subject is out of MVP scope (Decision D1 in `docs/PITCH.md`).
 
 Do NOT build for the MVP:
 - multi-subject curriculum support
 - global curriculum database
 - generic chatbot
-- AI homework solver
+- AI homework solver (including a helper that solves arbitrary uploaded/pasted problems)
 - AI-cheating detector
 - plagiarism detector
 - expense tracking
@@ -85,9 +101,11 @@ Before a generated question is shown, validate:
 Confidence must be captured before answer submission.
 
 MVP configurable mastery rules:
-- >= 80%: Mastered
+- >= 80%: Mastered — user-facing label **Cleared** (the clearance threshold)
 - 60–79%: Needs reinforcement
 - < 60%: Learning gap
+
+Anything below the clearance threshold appears on the gap map as a gap with its severity.
 
 These are product thresholds, not universal scientific claims.
 
@@ -107,6 +125,8 @@ confidence score − actual independent performance.
 
 Example:
 90% confidence − 50% actual accuracy = 40-point confidence gap.
+
+User-facing copy, framed as feedback: "You felt 90% sure, you got 50% right."
 
 ## 7. Document Intelligence / RAG Rules
 
@@ -149,6 +169,7 @@ Use LLMs for:
 - phrasing explanations
 - optional question wording/context
 - lightweight classification when a deterministic rule is insufficient
+- phrasing hints and worked steps in the practice helper, grounded in retrieved passages and the deterministic solver
 
 Do NOT use LLMs as the sole authority for:
 - exact math answers
@@ -160,6 +181,8 @@ Do NOT use LLMs as the sole authority for:
 - database integrity
 
 LLM prompts must be explicit about source grounding and uncertainty.
+
+The uploaded materials are the only knowledge source for user-facing explanations, hints, and remediation. Do not let the LLM answer from general knowledge as if it came from the student's books.
 
 ## 9. Data / Privacy
 
@@ -197,11 +220,11 @@ Core screens:
 2. Material upload
 3. Topic selection
 4. Warm-up
-5. Homework/practice
+5. Homework/practice (with optional guarded helper)
 6. PROVE IT closed-book verification
 7. Results / confidence gap
 8. Gap map
-9. Source-grounded fix
+9. Source-grounded fix (passage + citation; real PDF page view as P1)
 10. Retest
 11. Improvement / mastery update
 
@@ -261,8 +284,10 @@ Do not push to main blindly.
 
 Day 1: foundation + document ingestion + retrieval.
 Day 2: deterministic question engine + independent assessment + confidence + gap detection.
-Day 3: remediation + retest + full frontend integration.
+Day 3: remediation + retest + full frontend integration; guarded helper only if the loop already works.
 Day 4: UX polish + evaluation + demo hardening + presentation.
+
+Retrieval is built first because the helper, the check, and the fix all depend on it.
 
 Never sacrifice the end-to-end loop for secondary features.
 
@@ -271,7 +296,7 @@ Never sacrifice the end-to-end loop for secondary features.
 A judge must be able to:
 1. upload a learning document
 2. select a topic
-3. complete a diagnostic/warm-up
+3. complete a short diagnostic/warm-up
 4. complete or simulate homework/practice
 5. enter PROVE IT mode
 6. answer fresh closed-book questions
@@ -295,7 +320,9 @@ Consider the implementation not demo-ready if any of these occur:
 - core loop hidden behind too many screens
 - generic chatbot behavior dominates the product
 - critical path depends on unpredictable live generation
-- unsupported scientific claims are shown as facts
+- unsupported scientific claims are shown as facts (e.g. presenting the single-school study in `docs/PITCH.md` as universal)
+- the practice helper reveals a full solution before an attempt or request, or answers without a source passage
+- the confidence-gap reveal or page-level fix is buried late in the demo
 
 ## 16. Claude Working Protocol
 

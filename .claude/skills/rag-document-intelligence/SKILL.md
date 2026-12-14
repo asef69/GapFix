@@ -43,6 +43,13 @@ concept metadata filter → semantic retrieval → optional rerank → evidence 
 
 The system should explain why the selected passage is relevant to the detected gap.
 
+Retrieval is a shared dependency of the practice helper, the fix screen, and remediation, so build and evaluate it first.
+The same evidence contract (passage + document/page metadata, or an explicit low-confidence state) applies to helper hints.
+To support the PDF page view, keep enough to render the original page from the stored upload (document id + page number); never render a substitute page.
+
+## Retrieval Evaluation
+Hand-label concept → expected page(s) for a few chapters of the demo resources and report top-1 / top-3 page accuracy.
+
 ## Privacy
 Uploaded documents are private by default.
 Do not log full document contents unless explicitly required for controlled debugging.
