@@ -1,0 +1,80 @@
+@import "tailwindcss";
+
+/*
+ * GapFix design tokens. Calm, readable, light theme.
+ * All text/background pairs below meet WCAG AA (4.5:1) contrast.
+ * Status is never conveyed by color alone: badges always carry text + icon.
+ */
+:root {
+  --background: #f8fafc;
+  --surface: #ffffff;
+  --foreground: #0f172a;
+  --muted: #475569;
+  --border: #cbd5e1;
+  --primary: #1d4ed8;
+  --primary-hover: #1e40af;
+  --primary-foreground: #ffffff;
+  --focus: #1d4ed8;
+
+  --success-bg: #f0fdf4;
+  --success-fg: #166534;
+  --success-border: #86efac;
+  --warning-bg: #fffbeb;
+  --warning-fg: #92400e;
+  --warning-border: #fcd34d;
+  --gap-bg: #fff1f2;
+  --gap-fg: #9f1239;
+  --gap-border: #fda4af;
+  --info-bg: #eff6ff;
+  --info-fg: #1e40af;
+  --info-border: #93c5fd;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+
+  --color-success-bg: var(--success-bg);
+  --color-success-fg: var(--success-fg);
+  --color-success-border: var(--success-border);
+  --color-warning-bg: var(--warning-bg);
+  --color-warning-fg: var(--warning-fg);
+  --color-warning-border: var(--warning-border);
+  --color-gap-bg: var(--gap-bg);
+  --color-gap-fg: var(--gap-fg);
+  --color-gap-border: var(--gap-border);
+  --color-info-bg: var(--info-bg);
+  --color-info-fg: var(--info-fg);
+  --color-info-border: var(--info-border);
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  line-height: 1.6;
+}
+
+/* Clear keyboard focus everywhere. */
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
