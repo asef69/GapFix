@@ -335,6 +335,8 @@ When starting a major task:
 6. Run tests/verification after each increment.
 7. Report files changed, tests run, and remaining risks.
 
+Two developers work in parallel (Asef on branch `asef`, Dibya on branch `dibya`). Before editing, check `docs/WORK_SPLIT.md`: edit only files owned by the developer whose branch you are on, use the agreed contracts (section 4 of that file) for the other half, and never edit the other developer's files.
+
 When uncertain, do not silently invent requirements. Check the repository, project docs, or ask for clarification only when the missing decision materially blocks safe implementation.
 
 ## 17. Hackathon Philosophy
