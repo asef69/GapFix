@@ -1,0 +1,39 @@
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Build
+build/
+dist/
+.next/
+coverage/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# App runtime
+*.log
+*.tmp
+uploads/
+tmp/
+cache/
+
+# Local databases / vector indexes
+*.sqlite3
+*.db
+vector_store/
+
+# Claude local project settings
+.claude/settings.local.json
