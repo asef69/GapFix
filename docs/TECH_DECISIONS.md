@@ -1,74 +1,125 @@
 # GapFix Technology Decisions
 
-Fill this file before implementation begins.
+Status: **locked** (2026-12-14). Change only for a real blocker, as a deliberate team decision recorded here.
 
 ## Application Stack
 
 Frontend framework:
 - [ ] React
-- [ ] Next.js
+- [x] Next.js (App Router)
 - [ ] Other: __________
 
 Frontend language:
-- [ ] TypeScript
+- [x] TypeScript
 - [ ] JavaScript
 
 Backend framework:
 - [ ] Django + Django REST Framework
-- [ ] FastAPI
+- [x] FastAPI
 - [ ] Node.js
 - [ ] Other: __________
 
 Primary database:
-- [ ] PostgreSQL
+- [x] PostgreSQL
 - [ ] Other: __________
 
 Vector storage:
 - [ ] pgvector
-- [ ] Chroma
+- [x] Chroma
 - [ ] Qdrant
 - [ ] Other: __________
 
 Object/file storage:
-- [ ] local filesystem for prototype
+- [x] local filesystem for prototype
 - [ ] S3-compatible storage
 - [ ] Cloud provider
 - [ ] Other: __________
 
 LLM provider/model:
-- ______________________________
+- Google Gemini via the `google-genai` Python SDK, called only from the backend.
+- Use a Flash-tier model for speed and cost. The exact model ID lives in the `GEMINI_MODEL` env var; check the current ID in Google's model list at setup and record it here: `__________`.
+- Used only for wording explanations, hints and optional question phrasing (see `CLAUDE.md` section 8). Never for answers, scores, or citations.
 
 Embedding model/provider:
-- ______________________________
+- **`BAAI/bge-small-en-v1.5`** (384-dim), run locally through **`fastembed`** (ONNX on CPU, no PyTorch, no API key).
+- Why:
+  - Student documents are embedded on our own machine, so whole uploads never go to an external API (`CLAUDE.md` section 9, `AGENTS.md` security rules). Gemini only ever sees the short retrieved passages it has to explain.
+  - No rate limits, network calls or API costs during ingestion, so the live demo upload can't fail on a quota.
+  - Fast enough on a laptop CPU for textbook-chapter-sized uploads.
+  - Retrieval quality leans on concept/section metadata filters first, so a compact English model is sufficient.
+- Upgrade path, decided by the retrieval page-accuracy benchmark (`docs/MVP.md` section 10B), not by guesswork: first `BAAI/bge-base-en-v1.5` (still local), then Gemini embeddings if local models fall short.
+- Rule: the embedding model name is stored with every Chroma collection. Changing models means re-indexing, never mixing vectors.
+
+## Supporting Choices
+
+Chosen to fit the stack above. Each covers a core-loop need.
+
+| Need | Choice | Note |
+|---|---|---|
+| Deterministic math (solver, answer checking) | SymPy + Python `fractions` | Exact arithmetic; the LLM never decides correctness |
+| PDF text per page + page rendering | PyMuPDF (`pymupdf`) | Page-preserving extraction; can render a real page image for the fix screen. AGPL licensed: fine for an open hackathon repo, revisit before any closed-source use |
+| ORM / migrations | SQLAlchemy 2 + Alembic, `psycopg` 3 driver | |
+| Request/response validation | Pydantic v2 (built into FastAPI) | |
+| Chroma mode | Embedded `chromadb.PersistentClient` inside the backend, persisted under `vector_store/` | No separate Chroma server for the MVP. PostgreSQL is the source of truth for documents, pages and chunks; Chroma holds vectors keyed by `chunk_id` plus filter metadata (document_id, concept, page_number) |
+| Backend tests | pytest | |
+| Frontend tests / lint | ESLint + `tsc --noEmit`; add a test runner only when a component needs one | |
+| Frontend ↔ backend | REST JSON; TypeScript types mirror the Pydantic schemas | |
 
 ## Local Development
 
 OS:
-- ______________________________
+- Windows 11 (both developers). Keep scripts cross-platform: no bash-only build steps.
 
 Package manager:
-- ______________________________
+- Frontend: npm
+- Backend: uv (`uv venv`, `uv add`, lockfile committed)
 
 Runtime versions:
-- ______________________________
+- Node.js 22 LTS (installed: v22.15.1)
+- Python 3.12 (pinned via `.python-version`; installed through uv). Several newer Pythons are installed on this machine, but 3.12 has the safest wheel support for chromadb, onnxruntime and pymupdf.
+- PostgreSQL 17 (installed locally as a native Windows service; not on PATH by default)
 
 Containerization:
-- [ ] no Docker for MVP
-- [ ] Docker
+- [x] no Docker for local MVP development
+- [x] Docker for global/hosted deployment only
 
 ## Deployment
 
 Frontend:
-- ______________________________
+- Docker image of the Next.js app (`output: "standalone"`). Host: `__________`
 
 Backend:
-- ______________________________
+- Docker image of the FastAPI app (uvicorn). The image contains the embedding model download step so first requests aren't slow. Host: `__________`
 
 Database:
-- ______________________________
+- PostgreSQL 17: a container next to the app, or the host's managed Postgres. `__________`
 
 Vector store:
-- ______________________________
+- Chroma embedded in the backend container, with `vector_store/` on a persistent volume.
+
+File storage:
+- Uploads on a persistent volume mounted into the backend container. Never served directly; only via an authorized backend endpoint.
+
+Docker rule: everything must run locally without Docker, so Docker files only wrap the same commands. No Docker-only behavior.
+
+## Secrets / Environment Variables
+
+Kept in `.env` (never committed); names documented in `.env.example`:
+- `DATABASE_URL`
+- `GEMINI_API_KEY`
+- `GEMINI_MODEL`
+- `EMBEDDING_MODEL` (default `BAAI/bge-small-en-v1.5`)
+- `CHROMA_PATH` (default `./vector_store`)
+- `UPLOAD_DIR` (default `./uploads`)
+- `MAX_UPLOAD_MB`
+- `APP_SECRET`
+- `NEXT_PUBLIC_API_BASE_URL` (frontend)
+
+## Known Risks
+
+- Gemini terms: on the free API tier Google may use prompts and outputs to improve its products. Before sending real classmates' materials in the pilot, use a paid-tier key or seeded demo materials only.
+- PyMuPDF's AGPL license (see above).
+- Gemini availability during the live demo: the critical path must not depend on live generation (`CLAUDE.md` section 15). Cache explanations for the demo topics.
 
 ## Decisions That Must Not Be Re-Litigated During Coding
 
