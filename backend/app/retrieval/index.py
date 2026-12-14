@@ -1,7 +1,7 @@
 """Chroma vector index.
 
-Chroma is only an index: PostgreSQL holds the real chunk text and page
-metadata, and every hit is re-loaded from PostgreSQL before it is shown.
+Chroma is only an index: the SQL database holds the real chunk text and page
+metadata, and every hit is re-loaded from it before it is shown.
 One collection per embedding model, so vectors from different models never mix.
 """
 

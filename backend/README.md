@@ -1,17 +1,15 @@
 # GapFix Backend (FastAPI)
 
-Python 3.12 · FastAPI · SQLAlchemy 2 + Alembic · PostgreSQL · Chroma (embedded) · fastembed · PyMuPDF · Gemini.
+Python 3.12 · FastAPI · SQLAlchemy 2 + Alembic · SQLite · Chroma (embedded) · fastembed · PyMuPDF · Gemini.
 Decisions: `../docs/TECH_DECISIONS.md`. Who owns what: `../docs/WORK_SPLIT.md`.
 
 ## Setup
 
-1. Install [uv](https://docs.astral.sh/uv/) and PostgreSQL 17, then create the database `gapfix`.
-2. Put settings in `.env` (repo root or `backend/`), never committed. Names: see `../docs/TECH_DECISIONS.md`. At least:
-   ```
-   DATABASE_URL=postgresql+psycopg://postgres:<password>@localhost:5432/gapfix
-   ```
-   Optional: `GEMINI_API_KEY` + `GEMINI_MODEL` (without them, explanations use a fixed fallback sentence).
-3. Install and migrate:
+1. Install [uv](https://docs.astral.sh/uv/). The database is a local SQLite file, so there is nothing else to install.
+2. Optional settings go in `.env` (repo root or `backend/`), never committed. Names: see `../docs/TECH_DECISIONS.md`.
+   - `DATABASE_URL` defaults to `sqlite:///./gapfix.db` (relative paths resolve from `backend/`).
+   - `GEMINI_API_KEY` + `GEMINI_MODEL`: without them, explanations use a fixed fallback sentence.
+3. Install and create/upgrade the database (`backend/gapfix.db`):
    ```powershell
    uv sync
    ```
@@ -35,7 +33,7 @@ API docs: http://localhost:8000/docs
 uv run pytest
 ```
 
-Tests use a temporary SQLite database, an offline test embedder and a fake LLM: no network, no PostgreSQL needed.
+Tests use a temporary SQLite database per test, an offline test embedder and a fake LLM: no network needed.
 Asef's tests live in `tests/sources/`, Dibya's in `tests/measure/`.
 
 ## Migrations

@@ -16,7 +16,7 @@ Done on `asef` (backend in `backend/`; 50 tests in `backend/tests/sources/` pass
 - [x] Live smoke test against a running server (SQLite): upload → ready → evidence → remediation → page image
 
 Still to do:
-- [ ] Install PostgreSQL 17, create `gapfix`, set `DATABASE_URL` in `.env`, run `uv run alembic upgrade head`
+- [x] Database switched to local SQLite (`backend/gapfix.db`, created by `uv run alembic upgrade head`)
 - [ ] Add the variable names to `.env.example` (see `docs/TECH_DECISIONS.md`)
 - [ ] Download the OpenStax demo PDFs into `data/demo/`, write `SOURCES.md`, label `retrieval_labels.json`, run the benchmark
 - [ ] Frontend: `/upload` and `/fix/[gapId]` pages + `components/sources/` (after Dibya's skeleton is on `rough`)
@@ -136,7 +136,7 @@ search(student_id, concept_id, query_text, k=5):
   3. if < 2 hits: retry where {student_id} only, and mark results "concept_filter_relaxed"
   4. drop hits below SIMILARITY_MIN (tune on the benchmark; default 0.6) and, for relaxed hits,
      drop chunks tagged with a different concept
-  5. re-load every hit from PostgreSQL by chunk_id (PostgreSQL is the truth; Chroma is only the index)
+  5. re-load every hit from SQLite by chunk_id (the SQL database is the truth; Chroma is only the index)
   6. nothing left → { status: "no_reliable_source", items: [] }
 ```
 
@@ -199,16 +199,13 @@ Full definitions: `docs/WORK_SPLIT.md` section 4.
 
 ### Day 0 — Backend foundation (½ day)
 
-1. Create the database (PostgreSQL 17 is installed but not on PATH):
-   ```powershell
-   & "C:\Program Files\PostgreSQL\17\bin\createdb.exe" -U postgres gapfix
-   ```
+1. Database: local SQLite, nothing to install. `uv run alembic upgrade head` creates `backend/gapfix.db`.
 2. Create the backend:
    ```powershell
    uv init backend --python 3.12
    ```
    ```powershell
-   cd backend; uv add fastapi "uvicorn[standard]" sqlalchemy alembic "psycopg[binary]" pydantic-settings python-multipart chromadb fastembed pymupdf google-genai sympy
+   cd backend; uv add fastapi "uvicorn[standard]" sqlalchemy alembic pydantic-settings python-multipart chromadb fastembed pymupdf google-genai sympy
    ```
    ```powershell
    cd backend; uv add --dev pytest httpx

@@ -24,8 +24,9 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    # Database
-    database_url: str = "postgresql+psycopg://postgres@localhost:5432/gapfix"
+    # Database: a local SQLite file (backend/gapfix.db by default).
+    # Relative paths in DATABASE_URL, e.g. "sqlite:///./gapfix.db", are resolved from backend/.
+    database_url: str = f"sqlite:///{(BACKEND_DIR / 'gapfix.db').as_posix()}"
 
     # Gemini (used only to phrase explanations; never for answers, scores or citations)
     gemini_api_key: str | None = None
@@ -54,11 +55,14 @@ class Settings(BaseSettings):
 
     @field_validator("database_url")
     @classmethod
-    def _use_psycopg_driver(cls, value: str) -> str:
-        for prefix in ("postgres://", "postgresql://"):
-            if value.startswith(prefix):
-                return "postgresql+psycopg://" + value[len(prefix):]
-        return value
+    def _resolve_sqlite_path(cls, value: str) -> str:
+        prefix = "sqlite:///"
+        if not value.startswith(prefix):
+            return value
+        path = value[len(prefix):]
+        if not path or path == ":memory:" or Path(path).is_absolute():
+            return value
+        return prefix + (BACKEND_DIR / path).resolve().as_posix()
 
     @field_validator("chroma_path", "upload_dir", "cache_dir")
     @classmethod

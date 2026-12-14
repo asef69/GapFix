@@ -1,6 +1,6 @@
 """Concept-filtered retrieval over one student's documents.
 
-Every hit is re-loaded from PostgreSQL (the source of truth) and checked to
+Every hit is re-loaded from the SQL database (the source of truth) and checked to
 belong to the student before it is returned. When nothing passes, the result
 is `no_reliable_source`: no citation is ever invented.
 """

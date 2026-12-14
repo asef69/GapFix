@@ -10,7 +10,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from datetime import UTC, datetime
 
-from sqlalchemy import Engine, create_engine
+from sqlalchemy import Engine, create_engine, event
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from app.core.config import get_settings
@@ -34,10 +34,22 @@ def init_engine(url: str | None = None) -> Engine:
     if _engine is not None:
         _engine.dispose()
     url = url or get_settings().database_url
-    connect_args = {"check_same_thread": False} if url.startswith("sqlite") else {}
-    _engine = create_engine(url, pool_pre_ping=True, connect_args=connect_args)
+    if url.startswith("sqlite"):
+        # Background processing runs in worker threads; wait up to 30 s for a write lock.
+        _engine = create_engine(url, connect_args={"check_same_thread": False, "timeout": 30})
+        event.listen(_engine, "connect", _sqlite_pragmas)
+    else:
+        _engine = create_engine(url, pool_pre_ping=True)
     _session_factory = sessionmaker(bind=_engine, expire_on_commit=False)
     return _engine
+
+
+def _sqlite_pragmas(dbapi_connection, _record) -> None:
+    cursor = dbapi_connection.cursor()
+    cursor.execute("PRAGMA foreign_keys=ON")  # SQLite ignores FOREIGN KEY / ON DELETE CASCADE otherwise
+    cursor.execute("PRAGMA journal_mode=WAL")  # readers don't block the background writer
+    cursor.execute("PRAGMA synchronous=NORMAL")
+    cursor.close()
 
 
 def get_engine() -> Engine:

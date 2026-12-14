@@ -735,7 +735,7 @@ Backend API
    └── Analytics
 
 Backend
-   ├── PostgreSQL
+   ├── SQLite (prototype; see TECH_DECISIONS.md)
    ├── Vector storage
    ├── Object/file storage
    └── LLM / embedding provider
