@@ -1,0 +1,41 @@
+[project]
+name = "gapfix-backend"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "alembic>=1.20.1",
+    "chromadb>=1.5.9",
+    "fastapi>=0.168.0",
+    "fastembed>=0.9.1",
+    "google-genai>=3.9.0",
+    "numpy>=2.5.5",
+    "psycopg[binary]>=3.3.10",
+    "pydantic-settings>=2.16.4",
+    "pymupdf>=2.2",
+    "python-multipart>=0.0.34",
+    "sqlalchemy>=2.1.10",
+    "sympy>=1.14.0",
+    "uvicorn[standard]>=0.56.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "pytest>=9.2.0",
+    "ruff>=0.17.7",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+# B008: FastAPI's Depends()/File() in parameter defaults is the intended pattern.
+ignore = ["E501", "B008"]
