@@ -43,39 +43,39 @@ Tick a box only after the step is done **and verified**. Changes from the origin
 ## Day 1 — Question engine (pure Python, no database)
 
 ### Setup
-- [ ] `sympy` and `pytest` available in `backend/` (ask Asef if missing)
+- [ ] `sympy` and `pytest` available in `backend/` (ask Asef if missing) — using a temporary venv for now; still needed in `pyproject.toml`
 
 ### Core modules
-- [ ] `questions/base.py`: Template protocol + registry
-- [ ] `questions/answers.py`: whitelist (`0-9 x + - * / ^ ( ) . , = √` + space, max 60 chars)
-- [ ] `questions/answers.py`: `parse_expr` with restricted `global_dict`, never `eval`
-- [ ] `questions/answers.py`: equivalence (numbers via `simplify`, root sets via set equality, decimals to 1e-6)
-- [ ] `questions/generator.py`: seed = hash(student_id, session_id, slot)
-- [ ] `questions/generator.py`: pipeline params → `is_valid` → SymPy answer → prompt → checks
-- [ ] `questions/generator.py`: fingerprint = template_id + canonical params; no repeats per student
-- [ ] `questions/generator.py`: reject answer repeated from earlier questions for the concept
+- [x] `questions/base.py`: Template protocol + registry
+- [x] `questions/answers.py`: whitelist (`0-9 x + - * / ^ ( ) . , = √` + space, max 60 chars) — also allows `y` for labelled pair answers
+- [x] `questions/answers.py`: `parse_expr` with restricted `global_dict`, never `eval`
+- [x] `questions/answers.py`: equivalence (numbers via `simplify`, root sets via set equality, decimals to 1e-6)
+- [x] `questions/generator.py`: seed = hash(student_id, session_id, slot)
+- [x] `questions/generator.py`: pipeline params → `is_valid` → SymPy answer → prompt → checks
+- [x] `questions/generator.py`: fingerprint = template_id + canonical params; no repeats per student
+- [x] `questions/generator.py`: reject answer repeated from earlier questions for the concept
 
 ### Templates (answer first, then build parameters; separate practice vs PROVE IT variants)
-- [ ] `linear_equations`: ≥2 at difficulty 1, ≥2 at difficulty 2, with `steps()`
-- [ ] `systems_of_equations`: ≥2 at difficulty 1, ≥2 at difficulty 2, with `steps()`
-- [ ] `factoring`: ≥2 at difficulty 1, ≥2 at difficulty 2, with `steps()`
-- [ ] `quadratic_formula`: ≥2 at difficulty 1, ≥2 at difficulty 2, with `steps()`
-- [ ] `completing_square`: ≥2 at difficulty 1, ≥2 at difficulty 2, with `steps()`
-- [ ] Difficulty-3 word problem: `quadratic_formula`
-- [ ] Difficulty-3 word problem: `completing_square`
-- [ ] Rejection rules: negative discriminant (where real roots expected), unwanted repeated roots, a=0, division by zero, huge denominators
+- [x] `linear_equations`: ≥2 at difficulty 1, ≥2 at difficulty 2, with `steps()`
+- [x] `systems_of_equations`: ≥2 at difficulty 1, ≥2 at difficulty 2, with `steps()`
+- [x] `factoring`: ≥2 at difficulty 1, ≥2 at difficulty 2, with `steps()`
+- [x] `quadratic_formula`: ≥2 at difficulty 1, ≥2 at difficulty 2, with `steps()`
+- [x] `completing_square`: ≥2 at difficulty 1, ≥2 at difficulty 2, with `steps()`
+- [x] Difficulty-3 word problem: `quadratic_formula`
+- [x] Difficulty-3 word problem: `completing_square`
+- [x] Rejection rules: negative discriminant (where real roots expected), unwanted repeated roots, a=0, division by zero, huge denominators
 
 ### Tests (`backend/tests/measure/`)
-- [ ] Per template: 1,000 seeds all valid, answers exact, answer substituted back satisfies equation
-- [ ] Edge cases: negatives, zero, fractions, repeated roots, a=1 vs a≠1
-- [ ] Non-duplication: 20 questions for one student/concept, no repeated fingerprint
-- [ ] Parser: equivalent forms accepted (`3, -1/2` = `-0.5, 3`)
-- [ ] Parser: rejects `__import__`, over-long strings, `**` towers
+- [x] Per template: 1,000 seeds all valid, answers exact, answer substituted back satisfies equation
+- [x] Edge cases: negatives, zero, fractions, repeated roots, a=1 vs a≠1
+- [x] Non-duplication: 20 questions for one student/concept, no repeated fingerprint
+- [x] Parser: equivalent forms accepted (`3, -1/2` = `-0.5, 3`)
+- [x] Parser: rejects `__import__`, over-long strings, `**` towers
 
 ### Quality review
-- [ ] `scripts/sample_questions.py` prints N questions per concept/difficulty
-- [ ] Hand-reviewed 5 questions per template: none wrong or trivial
-- [ ] **Done:** `uv run pytest tests/measure` passes
+- [x] `scripts/sample_questions.py` prints N questions per concept/difficulty
+- [x] Hand-reviewed 5 questions per template: none wrong or trivial
+- [x] **Done:** `uv run pytest tests/measure` passes — 199 passed (run in a temporary Python 3.12 venv until Asef's `pyproject.toml` lands)
 
 ---
 
