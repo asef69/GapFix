@@ -6,7 +6,7 @@ Scope: backend foundation, document upload and processing, embeddings and retrie
 
 Read first: `CLAUDE.md`, `docs/WORK_SPLIT.md` (ownership + contracts), `docs/TECH_DECISIONS.md`, `.claude/skills/rag-document-intelligence/SKILL.md`, `.claude/skills/backend-integration/SKILL.md`.
 
-## Progress (updated 2026-12-14)
+## Progress (updated 2026-12-15)
 
 Done on `asef` (backend in `backend/`; 50 tests in `backend/tests/sources/` pass; ruff clean):
 - [x] Day 0: FastAPI skeleton, settings, DB session, Alembic (first migration), identity (C8), error format (C9), Gemini client, all routers registered incl. Dibya's empty ones
@@ -14,13 +14,14 @@ Done on `asef` (backend in `backend/`; 50 tests in `backend/tests/sources/` pass
 - [x] Day 2: local embeddings (bge-small via fastembed), Chroma index, concept tagging, evidence API (C2) with `no_reliable_source`, `scripts/eval_retrieval.py`
 - [x] Day 3 backend: remediation (C4) with cache + Gemini fallback + page-reference stripping; page PNG + highlight endpoints (F4)
 - [x] Live smoke test against a running server (SQLite): upload → ready → evidence → remediation → page image
+- [x] Frontend: `/upload` (drag-and-drop, client-side checks, upload progress, status polling, warnings) and `/fix/[gapId]` (gap summary from C3 when available, citation + passage + why selected, explanation, real page with highlight and zoom, no-source state, retest link) in `components/sources/` + `lib/api/sources.ts`. Checked in the browser on a sample PDF
+- [x] Concept stub removed: retrieval reads Dibya's `app/concepts/concepts.py` (C1)
 
 Still to do:
 - [x] Database switched to local SQLite (`backend/gapfix.db`, created by `uv run alembic upgrade head`)
 - [ ] Add the variable names to `.env.example` (see `docs/TECH_DECISIONS.md`)
 - [ ] Download the OpenStax demo PDFs into `data/demo/`, write `SOURCES.md`, label `retrieval_labels.json`, run the benchmark
-- [ ] Frontend: `/upload` and `/fix/[gapId]` pages + `components/sources/` (after Dibya's skeleton is on `rough`)
-- [ ] Integration: replace the concept stub (`retrieval/concept_source.py`) and gap stub (`remediation/gap_source.py`) with Dibya's real C1/C3
+- [ ] Integration: remove the gap stub (`remediation/gap_source.py`) once Dibya's `get_gap()` and `GET /api/gaps/{id}` exist
 - [ ] Day 4: helper (P1), `scripts/seed_demo_documents.py`, slides
 
 ---

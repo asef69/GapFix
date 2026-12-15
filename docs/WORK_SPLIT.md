@@ -115,6 +115,8 @@ GET /api/gaps/{gap_id}
     "independent_score", "confidence", "confidence_gap" }
 ```
 
+Scale (assumed by Asef's fix page, **Dibya to confirm**): `independent_score` and `confidence` are 0–100; `confidence_gap` is in points.
+
 Python access for the backend (**confirmed by Dibya, 2026-12-15**): `app/mastery/service.py: get_gap(db, student_id, gap_id) -> dict | None` returning the C3 fields above. Asef's remediation calls it directly instead of going over HTTP.
 
 **C4 — Remediation API** (owner: Asef)
@@ -126,6 +128,7 @@ POST /api/remediation  { "gap_id" }
 **C5 — Screen links**
 - Gap map → `/fix/{gapId}` (Asef's page)
 - Fix page "Retest" button → `/retest/{gapId}` (Dibya's page)
+- Proposed by Asef, **Dibya to confirm**: topics page → `/upload?session={sessionId}`; the upload page's "Continue" → `/session/{sessionId}/warmup` (without `?session`, it goes back to `/topics`)
 
 **C6 — Worked solution for the helper** (owner: Dibya), plain Python functions Asef imports from `app/questions/solutions.py`:
 ```python
