@@ -1,6 +1,6 @@
 """Read one learning gap from Dibya's mastery module (contract C3).
 
-Python access used here (proposed addition to C3, to confirm with Dibya):
+Python access used here (C3 addition, confirmed by Dibya on 2026-12-15):
     app/mastery/service.py:  get_gap(db, student_id, gap_id) -> dict | None
 returning the C3 fields: gap_id, concept_id, concept_name, level,
 independent_score, confidence, confidence_gap.
