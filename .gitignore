@@ -33,6 +33,9 @@ cache/
 # Local databases / vector indexes
 *.sqlite3
 *.db
+*.db-wal
+*.db-shm
+*.db-journal
 vector_store/
 
 # Claude local project settings

@@ -20,8 +20,11 @@ Backend framework:
 - [ ] Other: __________
 
 Primary database:
-- [x] PostgreSQL
-- [ ] Other: __________
+- [ ] PostgreSQL
+- [x] Other: **SQLite**, a local file (`backend/gapfix.db`), changed from PostgreSQL on 2026-12-14
+  - Why: zero install and setup on both laptops; one student flow and a few pilot users don't need a database server.
+  - How it stays safe: SQLAlchemy 2 + Alembic as before; foreign keys switched on (`PRAGMA foreign_keys=ON`), WAL mode so page reads don't block background processing, 30 s lock wait.
+  - Limits: one backend process writing at a time. Fine for the demo and pilot; switching back to PostgreSQL later means changing `DATABASE_URL` and adding a driver, not rewriting code.
 
 Vector storage:
 - [ ] pgvector
@@ -58,9 +61,9 @@ Chosen to fit the stack above. Each covers a core-loop need.
 |---|---|---|
 | Deterministic math (solver, answer checking) | SymPy + Python `fractions` | Exact arithmetic; the LLM never decides correctness |
 | PDF text per page + page rendering | PyMuPDF (`pymupdf`) | Page-preserving extraction; can render a real page image for the fix screen. AGPL licensed: fine for an open hackathon repo, revisit before any closed-source use |
-| ORM / migrations | SQLAlchemy 2 + Alembic, `psycopg` 3 driver | |
+| ORM / migrations | SQLAlchemy 2 + Alembic on SQLite (Python's built-in `sqlite3` driver) | Migrations run with `render_as_batch` so column changes work on SQLite |
 | Request/response validation | Pydantic v2 (built into FastAPI) | |
-| Chroma mode | Embedded `chromadb.PersistentClient` inside the backend, persisted under `vector_store/` | No separate Chroma server for the MVP. PostgreSQL is the source of truth for documents, pages and chunks; Chroma holds vectors keyed by `chunk_id` plus filter metadata (document_id, concept, page_number) |
+| Chroma mode | Embedded `chromadb.PersistentClient` inside the backend, persisted under `vector_store/` | No separate Chroma server for the MVP. The SQLite database is the source of truth for documents, pages and chunks; Chroma holds vectors keyed by `chunk_id` plus filter metadata (document_id, concept, page_number) |
 | Backend tests | pytest | |
 | Frontend tests / lint | ESLint + `tsc --noEmit`; add a test runner only when a component needs one | |
 | Frontend ↔ backend | REST JSON; TypeScript types mirror the Pydantic schemas | |
@@ -77,7 +80,7 @@ Package manager:
 Runtime versions:
 - Node.js 22 LTS (installed: v22.15.1)
 - Python 3.12 (pinned via `.python-version`; installed through uv). Several newer Pythons are installed on this machine, but 3.12 has the safest wheel support for chromadb, onnxruntime and pymupdf.
-- PostgreSQL 17 (installed locally as a native Windows service; not on PATH by default)
+- SQLite: built into Python, nothing to install. Tests use a temporary SQLite file per test.
 
 Containerization:
 - [x] no Docker for local MVP development
@@ -92,7 +95,7 @@ Backend:
 - Docker image of the FastAPI app (uvicorn). The image contains the embedding model download step so first requests aren't slow. Host: `__________`
 
 Database:
-- PostgreSQL 17: a container next to the app, or the host's managed Postgres. `__________`
+- The SQLite file on a persistent volume mounted into the backend container (e.g. `DATABASE_URL=sqlite:////data/gapfix.db`). Run exactly one backend instance.
 
 Vector store:
 - Chroma embedded in the backend container, with `vector_store/` on a persistent volume.
@@ -105,7 +108,7 @@ Docker rule: everything must run locally without Docker, so Docker files only wr
 ## Secrets / Environment Variables
 
 Kept in `.env` (never committed); names documented in `.env.example`:
-- `DATABASE_URL`
+- `DATABASE_URL` (default `sqlite:///./gapfix.db`, resolved from `backend/`)
 - `GEMINI_API_KEY`
 - `GEMINI_MODEL`
 - `EMBEDDING_MODEL` (default `BAAI/bge-small-en-v1.5`)

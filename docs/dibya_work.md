@@ -273,7 +273,7 @@ Done when: the full loop works on `rough` with no manual database edits.
 1. `seed_demo_student.py`: the demo student with practice 9/10 and confidence 90%, then a real PROVE IT run during the demo.
 2. Question-quality report → `docs/eval/question_quality.md` (templates, sample checks, issues fixed).
 3. Classmate pilot (5–8 people): record practice score, confidence, PROVE IT score, confidence gap, retest score, improvement → `docs/eval/pilot_eval.md`, labeled "preliminary prototype study", no significance claims, no personal data.
-4. Docker: `deploy/backend.Dockerfile` (uv sync, pre-downloads the embedding model), `deploy/frontend.Dockerfile` (`output: "standalone"`), `deploy/docker-compose.yml` (frontend, backend, postgres, volumes for `uploads/` and `vector_store/`). Must wrap the same commands used locally.
+4. Docker: `deploy/backend.Dockerfile` (uv sync, pre-downloads the embedding model), `deploy/frontend.Dockerfile` (`output: "standalone"`), `deploy/docker-compose.yml` (frontend, backend, one persistent volume for the SQLite file, `uploads/` and `vector_store/`). Must wrap the same commands used locally.
 5. Rehearse the demo with Asef twice.
 
 ---
