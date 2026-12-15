@@ -44,7 +44,7 @@ REPORT = REPO_DIR / "docs" / "eval" / "retrieval_eval.md"
 
 
 def main() -> int:
-    sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # Windows consoles default to cp1252
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # type: ignore # Windows consoles default to cp1252
     parser = argparse.ArgumentParser()
     parser.add_argument("--labels", type=Path, default=DEMO_DIR / "retrieval_labels.json")
     parser.add_argument("--write", action="store_true", help=f"write {REPORT.relative_to(REPO_DIR)}")
