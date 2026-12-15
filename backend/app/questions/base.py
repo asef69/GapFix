@@ -11,8 +11,9 @@ Phases a template can serve:
 from __future__ import annotations
 
 import random
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Callable, Protocol
+from typing import Protocol
 
 from app.questions.answers import QUESTION_TYPES, Answer
 

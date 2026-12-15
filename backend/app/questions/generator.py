@@ -16,8 +16,8 @@ from __future__ import annotations
 import hashlib
 import json
 import random
+from collections.abc import Iterable
 from dataclasses import dataclass, field
-from typing import Iterable
 
 from app.concepts.concepts import is_valid_concept_id
 from app.questions.answers import Answer

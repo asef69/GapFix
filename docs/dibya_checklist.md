@@ -10,7 +10,7 @@ Tick a box only after the step is done **and verified**. Changes from the origin
 - [ ] Agree concept IDs (C1) with Asef: `linear_equations`, `systems_of_equations`, `factoring`, `quadratic_formula`, `completing_square`
 - [ ] **(change)** Questions per concept in PROVE IT and each retest: **4–5** (2 gives only 0/50/100%, so the 60–79 band is unreachable). Final number: ____
 - [ ] Put that number in `mastery/config.py` (configurable)
-- [ ] Confirm with Asef that his Day 0 (db session, `get_current_student()`, error format, routers registered) is on `rough` before starting Day 2
+- [x] Confirm with Asef that his Day 0 (db session, `get_current_student()`, error format, routers registered) is on `rough` before starting Day 2 — on `rough` at 481226a; C3 `get_gap()` confirmed
 
 ---
 
@@ -43,7 +43,7 @@ Tick a box only after the step is done **and verified**. Changes from the origin
 ## Day 1 — Question engine (pure Python, no database)
 
 ### Setup
-- [ ] `sympy` and `pytest` available in `backend/` (ask Asef if missing) — using a temporary venv for now; still needed in `pyproject.toml`
+- [x] `sympy` and `pytest` available in `backend/` (ask Asef if missing) — in Asef's `pyproject.toml`; `py -m uv sync`
 
 ### Core modules
 - [x] `questions/base.py`: Template protocol + registry
@@ -75,7 +75,7 @@ Tick a box only after the step is done **and verified**. Changes from the origin
 ### Quality review
 - [x] `scripts/sample_questions.py` prints N questions per concept/difficulty
 - [x] Hand-reviewed 5 questions per template: none wrong or trivial
-- [x] **Done:** `uv run pytest tests/measure` passes — 199 passed (run in a temporary Python 3.12 venv until Asef's `pyproject.toml` lands)
+- [x] **Done:** `uv run pytest tests/measure` passes — 199 passed; with Asef's backend merged, `py -m uv run pytest` runs 249 (both suites) and `ruff check .` is clean
 
 ---
 

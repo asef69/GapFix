@@ -19,8 +19,8 @@ decimal, it also counts when it is within 1e-6 of the exact value.
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import Iterable
 
 from sympy import Basic, Float, Integer, Rational, simplify, sqrt
 from sympy.parsing.sympy_parser import (
@@ -73,15 +73,15 @@ class Answer:
     value: object
 
     @staticmethod
-    def number(v: Basic) -> "Answer":
+    def number(v: Basic) -> Answer:
         return Answer("number", v)
 
     @staticmethod
-    def root_set(values: Iterable[Basic]) -> "Answer":
+    def root_set(values: Iterable[Basic]) -> Answer:
         return Answer("root_set", frozenset(values))
 
     @staticmethod
-    def pair(x: Basic, y: Basic) -> "Answer":
+    def pair(x: Basic, y: Basic) -> Answer:
         return Answer("pair", (x, y))
 
     def values(self) -> list[Basic]:
@@ -99,7 +99,7 @@ class Answer:
         return ", ".join(parts)
 
     @staticmethod
-    def from_stored(kind: str, text: str) -> "Answer":
+    def from_stored(kind: str, text: str) -> Answer:
         """Rebuild an Answer from its `display()` text."""
         if kind == "number":
             return Answer.number(parse_number_answer(text)[0])
@@ -201,7 +201,7 @@ def _parse_value(piece: str) -> tuple[Basic, bool]:
             evaluate=True,
         )
     except Exception:  # noqa: BLE001 - any parse failure is a format problem
-        raise AnswerFormatError("We couldn't read that number. Try a form like -1/2.")
+        raise AnswerFormatError("We couldn't read that number. Try a form like -1/2.") from None
     if not isinstance(value, Basic) or not value.is_number:
         raise AnswerFormatError("Enter a number, like 3 or -1/2.")
     if value.is_finite is not True:
