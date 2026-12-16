@@ -147,3 +147,22 @@ def test_tampered_identity_cookie_gets_a_new_student(client, env):
     client.cookies.clear()
     client.cookies.set("gapfix_student", f"{student_id}.forgedsignature")
     assert client.get(f"/api/documents/{document_id}").status_code == 404
+
+
+def test_unexpected_errors_keep_cors_headers_and_c9_body(env):
+    """A bug must reach the browser as a readable 500, not look like the server is down."""
+    from fastapi.testclient import TestClient
+
+    from app.main import create_app
+
+    app = create_app()
+
+    @app.get("/api/__boom")
+    def boom():
+        raise RuntimeError("bug")
+
+    with TestClient(app) as client:
+        response = client.get("/api/__boom", headers={"Origin": "http://localhost:3000"})
+    assert response.status_code == 500
+    assert response.json()["error"]["code"] == "internal_error"
+    assert response.headers.get("access-control-allow-origin") == "http://localhost:3000"

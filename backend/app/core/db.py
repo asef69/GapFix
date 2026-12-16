@@ -36,10 +36,14 @@ def init_engine(url: str | None = None) -> Engine:
     url = url or get_settings().database_url
     if url.startswith("sqlite"):
         # Background processing runs in worker threads; wait up to 30 s for a write lock.
-        _engine = create_engine(url, connect_args={"check_same_thread": False, "timeout": 30})
+        _engine = create_engine(
+            url,
+            connect_args={"check_same_thread": False, "timeout": 30},
+            hide_parameters=True,  # keep student material (chunk text etc.) out of error logs
+        )
         event.listen(_engine, "connect", _sqlite_pragmas)
     else:
-        _engine = create_engine(url, pool_pre_ping=True)
+        _engine = create_engine(url, pool_pre_ping=True, hide_parameters=True)
     _session_factory = sessionmaker(bind=_engine, expire_on_commit=False)
     return _engine
 

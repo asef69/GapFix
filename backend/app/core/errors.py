@@ -69,9 +69,14 @@ def install_error_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(Exception)
     async def _unexpected(_: Request, exc: Exception) -> JSONResponse:
-        # Log the type only: request bodies may contain private student material.
-        log.error("Unhandled error: %s", type(exc).__name__, exc_info=exc)
-        return JSONResponse(
-            status_code=500,
-            content=error_body("internal_error", "Something went wrong on our side. Please try again."),
-        )
+        return internal_error_response(exc)
+
+
+def internal_error_response(exc: Exception) -> JSONResponse:
+    """C9 body for a bug. The traceback is logged; request bodies are not, and the
+    database engine hides SQL parameters (db.py), so student material stays out of logs."""
+    log.error("Unhandled error: %s", type(exc).__name__, exc_info=exc)
+    return JSONResponse(
+        status_code=500,
+        content=error_body("internal_error", "Something went wrong on our side. Please try again."),
+    )

@@ -16,7 +16,7 @@ from fastapi.responses import JSONResponse
 from app.assessment.router import router as assessment_router
 from app.concepts.router import router as concepts_router
 from app.core.config import get_settings
-from app.core.errors import error_body, install_error_handlers
+from app.core.errors import error_body, install_error_handlers, internal_error_response
 from app.core.model_registry import import_all_models
 from app.documents.router import router as documents_router
 from app.helper.router import router as helper_router
@@ -55,7 +55,17 @@ def create_app() -> FastAPI:
                 )
         return await call_next(request)
 
-    # Added last so it is the outermost middleware: early 413 responses still get CORS headers.
+    @app.middleware("http")
+    async def errors_inside_cors(request: Request, call_next):
+        # Without this, Starlette turns an unhandled exception into a 500 in its outermost
+        # middleware, outside CORS. The browser then hides the response and the app shows
+        # "Can't reach the server" instead of the real C9 error.
+        try:
+            return await call_next(request)
+        except Exception as exc:
+            return internal_error_response(exc)
+
+    # Added last so it is the outermost middleware: early 413 and 500 responses still get CORS headers.
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
