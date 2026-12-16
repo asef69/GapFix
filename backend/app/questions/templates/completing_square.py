@@ -246,7 +246,7 @@ register(FnTemplate(
 
 
 def _garden_gen(rng):
-    k, s = 2 * rng.randint(1, 6), rng.randint(3, 15)
+    k, s = 2 * rng.randint(1, 6), rng.randint(3, 35)
     return {"k": k, "area": s * s + k * s}
 
 

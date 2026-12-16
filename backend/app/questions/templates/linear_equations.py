@@ -82,7 +82,7 @@ def _both_sides_gen(rng):
         a, c = signed(rng, 1, 9), signed(rng, 1, 9)
         if a != c:
             break
-    b, sol = nonzero(rng, -12, 12), rng.randint(-15, 15)
+    b, sol = nonzero(rng, -12, 12), rng.randint(-20, 20)
     return {"a": a, "b": b, "c": c, "d": (a - c) * sol + b}
 
 
@@ -204,7 +204,7 @@ def _brackets_gen(rng):
     while True:
         a, c = signed(rng, 2, 7), signed(rng, 2, 7)
         b, d = nonzero(rng, -9, 9), nonzero(rng, -9, 9)
-        sol = rng.randint(-10, 10)
+        sol = rng.randint(-20, 20)
         e = a * (sol + b) - c * (sol + d)
         if a != c and e != 0:
             return {"a": a, "b": b, "c": c, "d": d, "e": e}
@@ -250,7 +250,7 @@ def _two_fractions_gen(rng):
         p, q = rng.randint(2, 6), rng.randint(2, 6)
         if p != q:
             break
-    sol, m = rng.randint(-10, 10), nonzero(rng, -4, 4)
+    sol, m = rng.randint(-20, 20), nonzero(rng, -4, 4)
     return {"p": p, "q": q, "b": p * m - sol, "d": q * m - sol}
 
 

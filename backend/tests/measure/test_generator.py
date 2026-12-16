@@ -82,6 +82,17 @@ def test_prove_never_repeats_practice(concept_id):
     assert {q.correct_answer for q in retest}.isdisjoint(q.correct_answer for q in before_retest)
 
 
+@pytest.mark.parametrize("concept_id", CONCEPT_IDS)
+def test_many_checks_never_run_out_of_fresh_questions(concept_id):
+    """A student doing a PROVE IT and seven retests on one topic (8 checks, 40 questions) always
+    gets fresh questions with fresh answers: the answer pools are large enough."""
+    seen_fp, seen_ans = set(), set()
+    for round_no in range(8):
+        phase = "prove" if round_no == 0 else "retest"
+        _session(concept_id, phase, 5, session=f"ses-{round_no}", seen_fp=seen_fp, seen_ans=seen_ans)
+    assert len(seen_fp) == len(seen_ans) == 40
+
+
 def test_different_students_get_different_questions():
     a = _session("quadratic_formula", "prove", 5, student="alice")
     b = _session("quadratic_formula", "prove", 5, student="bob")

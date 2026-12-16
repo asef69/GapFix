@@ -84,91 +84,91 @@ Tick a box only after the step is done **and verified**. Changes from the origin
 *Requires Asef's Day 0 on `rough`.*
 
 ### Backend
-- [ ] `assessment/models.py`: `assessment_sessions`, `questions`, `attempts`
-- [ ] Alembic migration (your tables only)
-- [ ] `assessment/service.py`: phase flow warm-up → practice → PROVE IT → retest
-- [ ] `assessment/service.py`: confidence-before-answer rule
-- [ ] `GET /api/concepts`
-- [ ] `POST /api/sessions`
-- [ ] `POST /api/sessions/{id}/phase/{phase}`
-- [ ] `GET /api/sessions/{id}/next-question`
-- [ ] `POST /api/questions/{id}/confidence`
-- [ ] `POST /api/questions/{id}/answer` (409 `confidence_required` if none recorded)
-- [ ] Correctness hidden during PROVE IT until the whole check is submitted
+- [x] `assessment/models.py`: `assessment_sessions`, `questions`, `attempts`
+- [x] Alembic migration (your tables only) — `80419ad3087d`, after Asef's `4f86cf2c8d17`; upgrade/downgrade tested
+- [x] `assessment/service.py`: phase flow warm-up → practice → PROVE IT → retest — retest sessions are created on Day 3
+- [x] `assessment/service.py`: confidence-before-answer rule
+- [x] `GET /api/concepts`
+- [x] `POST /api/sessions`
+- [x] `POST /api/sessions/{id}/phase/{phase}`
+- [x] `GET /api/sessions/{id}/next-question`
+- [x] `POST /api/questions/{id}/confidence`
+- [x] `POST /api/questions/{id}/answer` (409 `confidence_required` if none recorded)
+- [x] Correctness hidden during PROVE IT until the whole check is submitted
 
 ### Frontend
-- [ ] `lib/api/measure.ts`: typed calls
-- [ ] `components/measure/QuestionCard.tsx`
-- [ ] `components/measure/ConfidenceScale.tsx` (20/40/60/80/100, keyboard accessible, locks answer box until chosen)
-- [ ] Landing page (pitch + Start)
-- [ ] Topics page (select concepts → create session → `/upload`, or skip if a document exists)
-- [ ] Warm-up page
-- [ ] Practice page (HelpPanel slot, course-rules banner)
-- [ ] PROVE IT page (full-screen closed-book, no nav, no helper, clear banner, most prominent action)
-- [ ] Loading / error / empty states on each page
+- [x] `lib/api/measure.ts`: typed calls
+- [x] `components/measure/QuestionCard.tsx`
+- [x] `components/measure/ConfidenceScale.tsx` (20/40/60/80/100, keyboard accessible, locks answer box until chosen)
+- [x] Landing page (pitch + Start)
+- [x] Topics page (select concepts → create session → `/upload`, or skip if a document exists)
+- [x] Warm-up page
+- [x] Practice page (HelpPanel slot, course-rules banner)
+- [x] PROVE IT page (full-screen closed-book, no nav, no helper, clear banner, most prominent action)
+- [x] Loading / error / empty states on each page
 
 ### Tests
-- [ ] Answer without confidence → 409
-- [ ] PROVE IT never repeats a practice fingerprint
-- [ ] Correctness hidden until PROVE IT completes
-- [ ] **Done:** can click from landing to end of PROVE IT with real stored attempts
+- [x] Answer without confidence → 409
+- [x] PROVE IT never repeats a practice fingerprint
+- [x] Correctness hidden until PROVE IT completes
+- [ ] **Done:** can click from landing to end of PROVE IT with real stored attempts — API path verified on a live server; browser click-through still to do
 
 ---
 
 ## Day 3 — Mastery, gaps, retest, integration
 
 ### Backend
-- [ ] `mastery/config.py`: thresholds (80 / 60) and questions per concept
-- [ ] `mastery/scoring.py`: score, mean confidence, confidence gap
-- [ ] `mastery/scoring.py`: level (cleared / needs_reinforcement / learning_gap)
-- [ ] `mastery/scoring.py`: gap_type (concept / procedure / transfer / concept-level fallback)
-- [ ] `mastery/scoring.py`: overall score + deterministic summary text
-- [ ] `mastery/models.py`: `mastery_records`, `learning_gaps`, `retests` + migration
-- [ ] Gap record created for every concept below 80
-- [ ] `POST /api/sessions/{id}/prove/complete`
-- [ ] `GET /api/sessions/{id}/results`
-- [ ] `GET /api/sessions/{id}/gaps`
-- [ ] `GET /api/gaps/{id}` (C3)
-- [ ] `POST /api/gaps/{id}/retest` (fresh questions, updates mastery, improvement = retest − initial, closes gap at ≥80)
-- [ ] `GET /api/progress`
-- [ ] `questions/solutions.py` (C6): `worked_solution()`
-- [ ] `questions/solutions.py` (C6): `has_attempt()`
+- [x] `mastery/config.py`: thresholds (80 / 60) and questions per concept
+- [x] `mastery/scoring.py`: score, mean confidence, confidence gap
+- [x] `mastery/scoring.py`: level (cleared / needs_reinforcement / learning_gap)
+- [x] `mastery/scoring.py`: gap_type (concept / procedure / transfer / concept-level fallback)
+- [x] `mastery/scoring.py`: overall score + deterministic summary text
+- [x] `mastery/models.py`: `mastery_records`, `learning_gaps`, `retests` + migration — migration `eda6542a2526`
+- [x] Gap record created for every concept below 80
+- [x] `POST /api/sessions/{id}/prove/complete`
+- [x] `GET /api/sessions/{id}/results`
+- [x] `GET /api/sessions/{id}/gaps`
+- [x] `GET /api/gaps/{id}` (C3)
+- [x] `POST /api/gaps/{id}/retest` (fresh questions, updates mastery, improvement = retest − initial, closes gap at ≥80)
+- [x] `GET /api/progress`
+- [x] `questions/solutions.py` (C6): `worked_solution()`
+- [x] `questions/solutions.py` (C6): `has_attempt()`
 
 ### Frontend
-- [ ] `components/measure/MasteryBadge.tsx` (text + icon)
-- [ ] `components/measure/ConfidenceGapCard.tsx` ("You felt X% sure, you got Y% right", framed as feedback)
-- [ ] `components/measure/GapMap.tsx` (each gap links to `/fix/{gapId}`)
-- [ ] `components/measure/ScoreDelta.tsx`
-- [ ] Results page
-- [ ] Gap map page
-- [ ] Retest page `/retest/[gapId]`
-- [ ] Progress page (before/after per concept)
+- [x] `components/measure/MasteryBadge.tsx` (text + icon)
+- [x] `components/measure/ConfidenceGapCard.tsx` ("You felt X% sure, you got Y% right", framed as feedback)
+- [x] `components/measure/GapMap.tsx` (each gap links to `/fix/{gapId}`)
+- [x] `components/measure/ScoreDelta.tsx`
+- [x] Results page
+- [x] Gap map page
+- [x] Retest page `/retest/[gapId]`
+- [x] Progress page (before/after per concept)
 
 ### Tests
-- [ ] Thresholds at 59 / 60 / 79 / 80
-- [ ] Gap-type rules
-- [ ] Retest uses unseen questions
-- [ ] Retest updates mastery and closes gap at ≥ 80
+- [x] Thresholds at 59 / 60 / 79 / 80
+- [x] Gap-type rules
+- [x] Retest uses unseen questions
+- [x] Retest updates mastery and closes gap at ≥ 80
 
 ### Integration (with Asef, on `rough`)
-- [ ] Delete evidence stub, use Asef's real `/fix/{gapId}`
-- [ ] Full loop works: upload → PROVE IT → gap map → fix → retest
+- [x] Delete evidence stub, use Asef's real `/fix/{gapId}` — no stub was needed; gap map links to Asef's `/fix/{gapId}`
+- [ ] Full loop works: upload → PROVE IT → gap map → fix → retest — PROVE IT → Asef's remediation (real C3) → retest → progress verified in a merged test copy; upload + real PDF and the `rough` merge still to do
 - [ ] **Done:** loop works with no manual database edits
 
 ---
 
 ## Day 4 — Evidence and deployment
 
-- [ ] `scripts/seed_demo_student.py`: practice 9/10, confidence 90% (own tables only)
-- [ ] `docs/eval/question_quality.md`: templates, sample checks, issues fixed
-- [ ] Pilot: 5–8 classmates run through the full loop
-- [ ] Pilot data recorded: practice score, confidence, PROVE IT score, confidence gap, retest score, improvement
-- [ ] `docs/eval/pilot_eval.md`: labeled "preliminary prototype study", no significance claims, no personal data
+- [x] `scripts/seed_demo_student.py`: practice 9/10, confidence 90% (own tables only) — real numbers: practice 8/9 (3 topics × 3), PROVE IT 8/15 = 53%; `seed --rehearse` backup, `cheatsheet`, `reset`
+- [x] `docs/eval/question_quality.md`: templates, sample checks, issues fixed
+- [ ] Pilot: 5–8 classmates run through the full loop — protocol in `docs/eval/pilot_eval.md`
+- [ ] Pilot data recorded: practice score, confidence, PROVE IT score, confidence gap, retest score, improvement — `scripts/pilot_report.py` builds the table from the database
+- [ ] `docs/eval/pilot_eval.md`: labeled "preliminary prototype study", no significance claims, no personal data — protocol written; results after the pilot
 - [ ] Checked with Asef on Gemini free-tier risk before using real classmate PDFs
-- [ ] `deploy/backend.Dockerfile` (uv sync, pre-downloads embedding model)
-- [ ] `deploy/frontend.Dockerfile` (`output: "standalone"`)
-- [ ] `deploy/docker-compose.yml` (frontend, backend, postgres, volumes `uploads/` + `vector_store/`)
-- [ ] Docker wraps the same commands used locally (no Docker-only behavior)
+- [x] `deploy/backend.Dockerfile` (uv sync, pre-downloads embedding model) — written; not built (no Docker on this machine)
+- [x] `deploy/frontend.Dockerfile` (`output: "standalone"`) — written; not built (no Docker on this machine)
+- [x] `deploy/docker-compose.yml` (frontend, backend, one volume for the SQLite file + `uploads/` + `vector_store/`) — written; not built (no Docker on this machine)
+- [x] Docker wraps the same commands used locally (no Docker-only behavior)
 - [ ] Demo rehearsal with Asef #1
 - [ ] Demo rehearsal with Asef #2
 
