@@ -1,7 +1,7 @@
 from app.llm.gemini import set_llm
 from app.llm.prompts import strip_citations
 from app.remediation.service import FALLBACK_EXPLANATION
-from tests.sources.helpers import COMPLETING_TEXT, LINEAR_TEXT, QUADRATIC_TEXT, FakeLLM, make_pdf, upload
+from tests.sources.helpers import COMPLETING_TEXT, LINEAR_TEXT, QUADRATIC_TEXT, FakeLLM, make_gap, make_pdf, upload
 
 
 def _upload_algebra(client, env, labels_start=None):
@@ -77,14 +77,16 @@ def test_irrelevant_material_gives_no_reliable_source(client, env, monkeypatch):
 
 def test_remediation_is_grounded_and_cached(client, env):
     _upload_algebra(client, env)
-    first = client.post("/api/remediation", json={"gap_id": "stub-completing_square"}).json()
+    gap_id = make_gap(client, "completing_square")
+    first = client.post("/api/remediation", json={"gap_id": gap_id}).json()
+    assert first["gap_id"] == gap_id
     assert first["status"] == "found"
     assert first["concept_id"] == "completing_square"
     assert first["evidence"]["page_number"] == 2
     assert "Completing the square" in first["why_selected"]
     assert first["explanation_source"] == "gemini"
 
-    second = client.post("/api/remediation", json={"gap_id": "stub-completing_square"}).json()
+    second = client.post("/api/remediation", json={"gap_id": gap_id}).json()
     assert second["explanation_source"] == "cache"
     assert second["explanation"] == first["explanation"]
     assert env["llm"].calls == 1
@@ -93,7 +95,7 @@ def test_remediation_is_grounded_and_cached(client, env):
 def test_remediation_falls_back_when_gemini_fails(client, env):
     _upload_algebra(client, env)
     set_llm(FakeLLM(fail=True))
-    body = client.post("/api/remediation", json={"gap_id": "stub-completing_square"}).json()
+    body = client.post("/api/remediation", json={"gap_id": make_gap(client, "completing_square")}).json()
     assert body["explanation_source"] == "fallback"
     assert body["explanation"] == FALLBACK_EXPLANATION
     assert body["evidence"]["page_number"] == 2  # the real passage is still shown
@@ -102,19 +104,29 @@ def test_remediation_falls_back_when_gemini_fails(client, env):
 def test_remediation_drops_generated_page_references(client, env):
     _upload_algebra(client, env)
     set_llm(FakeLLM(reply="Add the square of half the coefficient of x to both sides. See page 45 for more examples."))
-    body = client.post("/api/remediation", json={"gap_id": "stub-completing_square"}).json()
+    body = client.post("/api/remediation", json={"gap_id": make_gap(client, "completing_square")}).json()
     assert "45" not in body["explanation"]
     assert body["explanation"].startswith("Add the square of half")
 
 
 def test_remediation_without_material_is_honest(client, env):
-    body = client.post("/api/remediation", json={"gap_id": "stub-completing_square"}).json()
+    body = client.post("/api/remediation", json={"gap_id": make_gap(client, "completing_square")}).json()
     assert body["status"] == "no_reliable_source"
     assert body["evidence"] is None and body["explanation"] is None
 
 
 def test_unknown_gap_is_404(client, env):
     response = client.post("/api/remediation", json={"gap_id": "does-not-exist"})
+    assert response.status_code == 404
+    assert response.json()["error"]["code"] == "gap_not_found"
+
+
+def test_another_students_gap_is_404(make_client, env):
+    owner, stranger = make_client(), make_client()
+    _upload_algebra(owner, env)
+    gap_id = make_gap(owner, "completing_square")
+    assert owner.post("/api/remediation", json={"gap_id": gap_id}).status_code == 200
+    response = stranger.post("/api/remediation", json={"gap_id": gap_id})
     assert response.status_code == 404
     assert response.json()["error"]["code"] == "gap_not_found"
 

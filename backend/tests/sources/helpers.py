@@ -1,8 +1,9 @@
-"""Test helpers for Asef's half: offline embedder, fake LLM, PDF factory."""
+"""Test helpers for Asef's half: offline embedder, fake LLM, PDF factory, gap factory."""
 
 from __future__ import annotations
 
 import re
+import uuid
 import zlib
 from collections.abc import Sequence
 from pathlib import Path
@@ -97,3 +98,37 @@ QUADRATIC_TEXT = (
 def upload(client, path: Path, filename: str | None = None, content_type: str = "application/pdf"):
     with open(path, "rb") as fh:
         return client.post("/api/documents", files={"file": (filename or path.name, fh, content_type)})
+
+
+def make_gap(client, concept_id: str, *, score: float = 50.0, confidence: float = 90.0) -> str:
+    """Create a learning gap for the client's student with Dibya's models (contract C3 data).
+
+    Test setup only: the real app creates gaps when PROVE IT is completed.
+    """
+    from app.assessment.models import AssessmentSession
+    from app.core.db import session_scope
+    from app.core.identity import COOKIE_NAME
+    from app.mastery.models import LearningGap
+
+    if COOKIE_NAME not in client.cookies:
+        client.get("/api/documents")  # the first request creates the anonymous student
+    student_id = uuid.UUID(client.cookies[COOKIE_NAME].split(".")[0])
+
+    with session_scope() as db:
+        session = AssessmentSession(student_id=student_id, concept_ids=[concept_id], phase="prove")
+        db.add(session)
+        db.flush()
+        gap = LearningGap(
+            student_id=student_id,
+            session_id=session.id,
+            concept_id=concept_id,
+            level="learning_gap" if score < 60 else "needs_reinforcement",
+            gap_type="concept",
+            initial_score=score,
+            confidence=confidence,
+            confidence_gap=confidence - score,
+            latest_score=score,
+        )
+        db.add(gap)
+        db.commit()
+        return str(gap.id)
