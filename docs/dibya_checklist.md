@@ -84,34 +84,34 @@ Tick a box only after the step is done **and verified**. Changes from the origin
 *Requires Asef's Day 0 on `rough`.*
 
 ### Backend
-- [ ] `assessment/models.py`: `assessment_sessions`, `questions`, `attempts`
-- [ ] Alembic migration (your tables only)
-- [ ] `assessment/service.py`: phase flow warm-up → practice → PROVE IT → retest
-- [ ] `assessment/service.py`: confidence-before-answer rule
-- [ ] `GET /api/concepts`
-- [ ] `POST /api/sessions`
-- [ ] `POST /api/sessions/{id}/phase/{phase}`
-- [ ] `GET /api/sessions/{id}/next-question`
-- [ ] `POST /api/questions/{id}/confidence`
-- [ ] `POST /api/questions/{id}/answer` (409 `confidence_required` if none recorded)
-- [ ] Correctness hidden during PROVE IT until the whole check is submitted
+- [x] `assessment/models.py`: `assessment_sessions`, `questions`, `attempts`
+- [x] Alembic migration (your tables only) — `80419ad3087d`, after Asef's `4f86cf2c8d17`; upgrade/downgrade tested
+- [x] `assessment/service.py`: phase flow warm-up → practice → PROVE IT → retest — retest sessions are created on Day 3
+- [x] `assessment/service.py`: confidence-before-answer rule
+- [x] `GET /api/concepts`
+- [x] `POST /api/sessions`
+- [x] `POST /api/sessions/{id}/phase/{phase}`
+- [x] `GET /api/sessions/{id}/next-question`
+- [x] `POST /api/questions/{id}/confidence`
+- [x] `POST /api/questions/{id}/answer` (409 `confidence_required` if none recorded)
+- [x] Correctness hidden during PROVE IT until the whole check is submitted
 
 ### Frontend
-- [ ] `lib/api/measure.ts`: typed calls
-- [ ] `components/measure/QuestionCard.tsx`
-- [ ] `components/measure/ConfidenceScale.tsx` (20/40/60/80/100, keyboard accessible, locks answer box until chosen)
-- [ ] Landing page (pitch + Start)
-- [ ] Topics page (select concepts → create session → `/upload`, or skip if a document exists)
-- [ ] Warm-up page
-- [ ] Practice page (HelpPanel slot, course-rules banner)
-- [ ] PROVE IT page (full-screen closed-book, no nav, no helper, clear banner, most prominent action)
-- [ ] Loading / error / empty states on each page
+- [x] `lib/api/measure.ts`: typed calls
+- [x] `components/measure/QuestionCard.tsx`
+- [x] `components/measure/ConfidenceScale.tsx` (20/40/60/80/100, keyboard accessible, locks answer box until chosen)
+- [x] Landing page (pitch + Start)
+- [x] Topics page (select concepts → create session → `/upload`, or skip if a document exists)
+- [x] Warm-up page
+- [x] Practice page (HelpPanel slot, course-rules banner)
+- [x] PROVE IT page (full-screen closed-book, no nav, no helper, clear banner, most prominent action)
+- [x] Loading / error / empty states on each page
 
 ### Tests
-- [ ] Answer without confidence → 409
-- [ ] PROVE IT never repeats a practice fingerprint
-- [ ] Correctness hidden until PROVE IT completes
-- [ ] **Done:** can click from landing to end of PROVE IT with real stored attempts
+- [x] Answer without confidence → 409
+- [x] PROVE IT never repeats a practice fingerprint
+- [x] Correctness hidden until PROVE IT completes
+- [ ] **Done:** can click from landing to end of PROVE IT with real stored attempts — API path verified on a live server; browser click-through still to do
 
 ---
 
