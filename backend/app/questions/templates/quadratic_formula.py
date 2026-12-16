@@ -244,7 +244,7 @@ register(FnTemplate(
 
 
 def _rect_gen(rng):
-    m, k, w = rng.randint(1, 3), rng.randint(1, 9), rng.randint(2, 12)
+    m, k, w = rng.randint(1, 3), rng.randint(1, 9), rng.randint(2, 30)
     return {"m": m, "k": k, "area": m * w * w + k * w}
 
 

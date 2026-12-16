@@ -1,0 +1,11 @@
+# Build context is the repository root; send only what the backend image needs.
+**
+!backend/pyproject.toml
+!backend/uv.lock
+!backend/.python-version
+!backend/alembic.ini
+!backend/alembic/**
+!backend/app/**
+!backend/scripts/**
+**/__pycache__
+**/*.pyc

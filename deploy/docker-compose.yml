@@ -1,0 +1,42 @@
+# GapFix on one machine: frontend + backend + one persistent volume.
+#
+#   cd deploy
+#   APP_SECRET=<long random string> docker compose up --build
+#
+# Then open http://localhost:3000. Data (SQLite file, uploads, vector index) lives in the
+# "gapfix-data" volume and survives restarts. Run only one backend: SQLite allows one writer.
+#
+# For a hosted deployment, set PUBLIC_API_URL to the backend's public URL and
+# FRONTEND_ORIGIN to the frontend's public URL (both https), then rebuild.
+
+services:
+  backend:
+    build:
+      context: ..
+      dockerfile: deploy/backend.Dockerfile
+    environment:
+      APP_SECRET: ${APP_SECRET:?Set APP_SECRET to a long random string}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-}
+      CORS_ORIGINS: '["${FRONTEND_ORIGIN:-http://localhost:3000}"]'
+    volumes:
+      - gapfix-data:/data
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ..
+      dockerfile: deploy/frontend.Dockerfile
+      args:
+        NEXT_PUBLIC_API_BASE_URL: ${PUBLIC_API_URL:-http://localhost:8000}
+        NEXT_PUBLIC_ENABLE_HELPER: ${ENABLE_HELPER:-false}
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  gapfix-data:

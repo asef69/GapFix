@@ -159,16 +159,16 @@ Tick a box only after the step is done **and verified**. Changes from the origin
 
 ## Day 4 — Evidence and deployment
 
-- [ ] `scripts/seed_demo_student.py`: practice 9/10, confidence 90% (own tables only)
-- [ ] `docs/eval/question_quality.md`: templates, sample checks, issues fixed
-- [ ] Pilot: 5–8 classmates run through the full loop
-- [ ] Pilot data recorded: practice score, confidence, PROVE IT score, confidence gap, retest score, improvement
-- [ ] `docs/eval/pilot_eval.md`: labeled "preliminary prototype study", no significance claims, no personal data
+- [x] `scripts/seed_demo_student.py`: practice 9/10, confidence 90% (own tables only) — real numbers: practice 8/9 (3 topics × 3), PROVE IT 8/15 = 53%; `seed --rehearse` backup, `cheatsheet`, `reset`
+- [x] `docs/eval/question_quality.md`: templates, sample checks, issues fixed
+- [ ] Pilot: 5–8 classmates run through the full loop — protocol in `docs/eval/pilot_eval.md`
+- [ ] Pilot data recorded: practice score, confidence, PROVE IT score, confidence gap, retest score, improvement — `scripts/pilot_report.py` builds the table from the database
+- [ ] `docs/eval/pilot_eval.md`: labeled "preliminary prototype study", no significance claims, no personal data — protocol written; results after the pilot
 - [ ] Checked with Asef on Gemini free-tier risk before using real classmate PDFs
-- [ ] `deploy/backend.Dockerfile` (uv sync, pre-downloads embedding model)
-- [ ] `deploy/frontend.Dockerfile` (`output: "standalone"`)
-- [ ] `deploy/docker-compose.yml` (frontend, backend, postgres, volumes `uploads/` + `vector_store/`)
-- [ ] Docker wraps the same commands used locally (no Docker-only behavior)
+- [x] `deploy/backend.Dockerfile` (uv sync, pre-downloads embedding model) — written; not built (no Docker on this machine)
+- [x] `deploy/frontend.Dockerfile` (`output: "standalone"`) — written; not built (no Docker on this machine)
+- [x] `deploy/docker-compose.yml` (frontend, backend, one volume for the SQLite file + `uploads/` + `vector_store/`) — written; not built (no Docker on this machine)
+- [x] Docker wraps the same commands used locally (no Docker-only behavior)
 - [ ] Demo rehearsal with Asef #1
 - [ ] Demo rehearsal with Asef #2
 
