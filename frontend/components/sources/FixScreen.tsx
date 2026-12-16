@@ -48,6 +48,8 @@ export function FixScreen({ gapId }: { gapId: string }) {
   if (state.kind === "loading") {
     return (
       <Frame>
+        {/* Hidden while loading so the title doesn't jump when the concept name arrives. */}
+        <h1 className="sr-only">Fix this gap</h1>
         <p className="flex items-center gap-3 text-muted">
           <Spinner label="Loading" />
           Finding the page in your material…
@@ -60,11 +62,17 @@ export function FixScreen({ gapId }: { gapId: string }) {
     return (
       <Frame>
         <div className="max-w-2xl">
+          <h1 className="mb-6 text-3xl font-bold tracking-tight sm:text-4xl">Fix this gap</h1>
           {state.kind === "not_found" ? (
-            <ErrorState
-              title="We couldn't find this gap"
-              message="It may belong to a different browser. Open it again from your gap map."
-            />
+            <>
+              <ErrorState
+                title="We couldn't find this gap"
+                message="It may belong to a different browser. Open it again from your progress page."
+              />
+              <LinkButton href="/progress" variant="secondary" className="mt-4">
+                See your progress
+              </LinkButton>
+            </>
           ) : (
             <ErrorState
               message={state.message}
