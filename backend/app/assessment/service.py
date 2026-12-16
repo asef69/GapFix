@@ -111,7 +111,7 @@ def start_phase(db: Session, student_id: uuid.UUID, session_id: str, phase: str)
     if _ORDER[phase] < _ORDER[session.phase]:
         raise AppError(409, "phase_passed", "You've already moved past that step.")
 
-    _generate_phase_questions(db, session, phase)
+    generate_phase_questions(db, session, phase)
     session.phase = phase
     db.commit()
     return session
@@ -127,7 +127,7 @@ def _seen_for(db: Session, student_id: uuid.UUID, concept_id: str) -> tuple[set[
     return {r[0] for r in rows}, {r[1] for r in rows}
 
 
-def _generate_phase_questions(db: Session, session: AssessmentSession, phase: str) -> None:
+def generate_phase_questions(db: Session, session: AssessmentSession, phase: str) -> None:
     """Create this phase's questions, interleaving concepts (easiest first)."""
     n = QUESTIONS_PER_CONCEPT[phase]
     plans = {c: difficulty_plan(c, phase, n) for c in session.concept_ids}

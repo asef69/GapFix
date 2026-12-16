@@ -16,7 +16,7 @@ import {
 } from "@/lib/api/measure";
 import { QuestionCard } from "./QuestionCard";
 
-type FlowPhase = "warmup" | "practice" | "prove";
+type FlowPhase = "warmup" | "practice" | "prove" | "retest";
 
 const PHASE_LABEL: Record<SessionPhase, string> = {
   created: "topics",
@@ -63,7 +63,8 @@ async function fetchNext(sessionId: string): Promise<Loaded> {
 async function prepare(sessionId: string, phase: FlowPhase): Promise<Loaded> {
   try {
     const session = await measureApi.session(sessionId);
-    if (session.phase !== phase) {
+    // Retest sessions are created already in their phase (POST /api/gaps/{id}/retest).
+    if (session.phase !== phase && phase !== "retest") {
       try {
         await measureApi.startPhase(sessionId, phase);
       } catch (e) {

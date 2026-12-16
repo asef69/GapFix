@@ -83,7 +83,97 @@ export const measureApi = {
 
   submitAnswer: (questionId: string, answer: string) =>
     api.post<AnswerResult>(`/api/questions/${enc(questionId)}/answer`, { answer }),
+
+  completeProve: (sessionId: string) =>
+    api.post<Results>(`/api/sessions/${enc(sessionId)}/prove/complete`),
+
+  results: (sessionId: string) => api.get<Results>(`/api/sessions/${enc(sessionId)}/results`),
+
+  gapMap: (sessionId: string) => api.get<Results>(`/api/sessions/${enc(sessionId)}/gaps`),
+
+  gap: (gapId: string) => api.get<Gap>(`/api/gaps/${enc(gapId)}`),
+
+  startRetest: (gapId: string) =>
+    api.post<{ retest_id: string; session_id: string; gap: Gap }>(`/api/gaps/${enc(gapId)}/retest`),
+
+  completeRetest: (sessionId: string) =>
+    api.post<RetestResult>(`/api/sessions/${enc(sessionId)}/retest/complete`),
+
+  progress: () => api.get<{ items: ProgressItem[] }>("/api/progress"),
 };
+
+// ---------- Mastery (all scores and confidences 0–100; gaps in points) ----------
+
+export type MasteryLevel = "cleared" | "needs_reinforcement" | "learning_gap";
+export type GapType = "concept" | "procedure" | "transfer" | "concept_level";
+
+export interface Stats {
+  attempted: number;
+  correct: number;
+  score: number;
+  confidence: number;
+  confidence_gap: number;
+}
+
+export interface ConceptResult {
+  concept_id: string;
+  concept_name: string;
+  level: MasteryLevel;
+  gap_type: GapType | null;
+  gap_type_text: string | null;
+  stats: Stats;
+  gap_id: string | null;
+  gap_status: "open" | "closed" | null;
+  latest_score: number | null;
+}
+
+export interface Results {
+  session_id: string;
+  overall: Stats;
+  /** Practice ("homework") performance, when the student did the practice step. */
+  practice: Stats | null;
+  concepts: ConceptResult[];
+  summary: string;
+}
+
+/** Contract C3 (first seven fields) plus extras. */
+export interface Gap {
+  gap_id: string;
+  concept_id: string;
+  concept_name: string;
+  level: MasteryLevel;
+  independent_score: number;
+  confidence: number;
+  confidence_gap: number;
+  gap_type: GapType;
+  gap_type_text: string;
+  status: "open" | "closed";
+  latest_score: number;
+  session_id: string;
+}
+
+export interface RetestResult {
+  gap: Gap;
+  session_id: string;
+  initial_score: number;
+  retest_score: number;
+  improvement: number;
+  confidence: number;
+  level: MasteryLevel;
+}
+
+export interface ProgressItem {
+  concept_id: string;
+  concept_name: string;
+  before: number;
+  after: number | null;
+  improvement: number | null;
+  level_now: MasteryLevel;
+  status: "cleared" | "open" | "closed";
+  gap_id: string | null;
+}
+
+export const pct = (n: number) => `${Math.round(n)}%`;
 
 /** Format hints shown under the answer box. */
 export const ANSWER_HINTS: Record<QuestionType, string> = {

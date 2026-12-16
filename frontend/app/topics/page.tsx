@@ -85,7 +85,7 @@ export default function TopicsPage() {
           and upload later.
         </Banner>
         <div className="flex flex-wrap gap-3">
-          <LinkButton href={`/upload?next=${encodeURIComponent(warmup)}`} size="lg">
+          <LinkButton href={`/upload?session=${encodeURIComponent(needsUpload)}`} size="lg">
             Upload materials
           </LinkButton>
           <LinkButton href={warmup} variant="secondary" size="lg">
