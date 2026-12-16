@@ -6,7 +6,7 @@ Scope: backend foundation, document upload and processing, embeddings and retrie
 
 Read first: `CLAUDE.md`, `docs/WORK_SPLIT.md` (ownership + contracts), `docs/TECH_DECISIONS.md`, `.claude/skills/rag-document-intelligence/SKILL.md`, `.claude/skills/backend-integration/SKILL.md`.
 
-## Progress (updated 2026-12-15)
+## Progress (updated 2026-12-16)
 
 Done on `asef` (backend in `backend/`; 50 tests in `backend/tests/sources/` pass; ruff clean):
 - [x] Day 0: FastAPI skeleton, settings, DB session, Alembic (first migration), identity (C8), error format (C9), Gemini client, all routers registered incl. Dibya's empty ones
@@ -21,7 +21,7 @@ Still to do:
 - [x] Database switched to local SQLite (`backend/gapfix.db`, created by `uv run alembic upgrade head`)
 - [ ] Add the variable names to `.env.example` (see `docs/TECH_DECISIONS.md`)
 - [ ] Download the OpenStax demo PDFs into `data/demo/`, write `SOURCES.md`, label `retrieval_labels.json`, run the benchmark
-- [ ] Integration: remove the gap stub (`remediation/gap_source.py`) once Dibya's `get_gap()` and `GET /api/gaps/{id}` exist
+- [x] Integration: gap stub removed; remediation reads Dibya's `get_gap()` (C3). Tests create real gaps; another student's gap is a 404. Fix page checked against a real gap and the handoff to Dibya's retest page
 - [ ] Day 4: helper (P1), `scripts/seed_demo_documents.py`, slides
 
 ---
