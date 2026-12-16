@@ -118,41 +118,41 @@ Tick a box only after the step is done **and verified**. Changes from the origin
 ## Day 3 — Mastery, gaps, retest, integration
 
 ### Backend
-- [ ] `mastery/config.py`: thresholds (80 / 60) and questions per concept
-- [ ] `mastery/scoring.py`: score, mean confidence, confidence gap
-- [ ] `mastery/scoring.py`: level (cleared / needs_reinforcement / learning_gap)
-- [ ] `mastery/scoring.py`: gap_type (concept / procedure / transfer / concept-level fallback)
-- [ ] `mastery/scoring.py`: overall score + deterministic summary text
-- [ ] `mastery/models.py`: `mastery_records`, `learning_gaps`, `retests` + migration
-- [ ] Gap record created for every concept below 80
-- [ ] `POST /api/sessions/{id}/prove/complete`
-- [ ] `GET /api/sessions/{id}/results`
-- [ ] `GET /api/sessions/{id}/gaps`
-- [ ] `GET /api/gaps/{id}` (C3)
-- [ ] `POST /api/gaps/{id}/retest` (fresh questions, updates mastery, improvement = retest − initial, closes gap at ≥80)
-- [ ] `GET /api/progress`
-- [ ] `questions/solutions.py` (C6): `worked_solution()`
-- [ ] `questions/solutions.py` (C6): `has_attempt()`
+- [x] `mastery/config.py`: thresholds (80 / 60) and questions per concept
+- [x] `mastery/scoring.py`: score, mean confidence, confidence gap
+- [x] `mastery/scoring.py`: level (cleared / needs_reinforcement / learning_gap)
+- [x] `mastery/scoring.py`: gap_type (concept / procedure / transfer / concept-level fallback)
+- [x] `mastery/scoring.py`: overall score + deterministic summary text
+- [x] `mastery/models.py`: `mastery_records`, `learning_gaps`, `retests` + migration — migration `eda6542a2526`
+- [x] Gap record created for every concept below 80
+- [x] `POST /api/sessions/{id}/prove/complete`
+- [x] `GET /api/sessions/{id}/results`
+- [x] `GET /api/sessions/{id}/gaps`
+- [x] `GET /api/gaps/{id}` (C3)
+- [x] `POST /api/gaps/{id}/retest` (fresh questions, updates mastery, improvement = retest − initial, closes gap at ≥80)
+- [x] `GET /api/progress`
+- [x] `questions/solutions.py` (C6): `worked_solution()`
+- [x] `questions/solutions.py` (C6): `has_attempt()`
 
 ### Frontend
-- [ ] `components/measure/MasteryBadge.tsx` (text + icon)
-- [ ] `components/measure/ConfidenceGapCard.tsx` ("You felt X% sure, you got Y% right", framed as feedback)
-- [ ] `components/measure/GapMap.tsx` (each gap links to `/fix/{gapId}`)
-- [ ] `components/measure/ScoreDelta.tsx`
-- [ ] Results page
-- [ ] Gap map page
-- [ ] Retest page `/retest/[gapId]`
-- [ ] Progress page (before/after per concept)
+- [x] `components/measure/MasteryBadge.tsx` (text + icon)
+- [x] `components/measure/ConfidenceGapCard.tsx` ("You felt X% sure, you got Y% right", framed as feedback)
+- [x] `components/measure/GapMap.tsx` (each gap links to `/fix/{gapId}`)
+- [x] `components/measure/ScoreDelta.tsx`
+- [x] Results page
+- [x] Gap map page
+- [x] Retest page `/retest/[gapId]`
+- [x] Progress page (before/after per concept)
 
 ### Tests
-- [ ] Thresholds at 59 / 60 / 79 / 80
-- [ ] Gap-type rules
-- [ ] Retest uses unseen questions
-- [ ] Retest updates mastery and closes gap at ≥ 80
+- [x] Thresholds at 59 / 60 / 79 / 80
+- [x] Gap-type rules
+- [x] Retest uses unseen questions
+- [x] Retest updates mastery and closes gap at ≥ 80
 
 ### Integration (with Asef, on `rough`)
-- [ ] Delete evidence stub, use Asef's real `/fix/{gapId}`
-- [ ] Full loop works: upload → PROVE IT → gap map → fix → retest
+- [x] Delete evidence stub, use Asef's real `/fix/{gapId}` — no stub was needed; gap map links to Asef's `/fix/{gapId}`
+- [ ] Full loop works: upload → PROVE IT → gap map → fix → retest — PROVE IT → Asef's remediation (real C3) → retest → progress verified in a merged test copy; upload + real PDF and the `rough` merge still to do
 - [ ] **Done:** loop works with no manual database edits
 
 ---
