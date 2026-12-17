@@ -107,7 +107,7 @@ python · fastapi · sqlalchemy · alembic · sqlite · sympy · pymupdf · chro
 ## Try it out
 
 - Code: https://github.com/asef69/GapFix
-- Run locally: see `docs/START_HERE.md`
+- Run locally: see `README.md` in the repository root
 - Demo video: https://youtu.be/LDAU20dck7c
 - Devpost project page: https://devpost.com/software/gapfix (submitted to Ryze Hacks 2026, category "AI in Education")
 
