@@ -32,6 +32,7 @@ After the sessions, on the pilot machine:
 
 ```powershell
 cd backend
+$env:PYTHONUTF8 = "1"   # the table contains "→"; without this, redirecting the output on Windows fails
 uv run python scripts/pilot_report.py --since 2026-12-16
 ```
 

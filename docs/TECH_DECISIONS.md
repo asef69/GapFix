@@ -67,6 +67,7 @@ Chosen to fit the stack above. Each covers a core-loop need.
 | Backend tests | pytest | |
 | Frontend tests / lint | ESLint + `tsc --noEmit`; add a test runner only when a component needs one | |
 | Frontend ↔ backend | REST JSON; TypeScript types mirror the Pydantic schemas | |
+| Styling | Tailwind CSS v4 (`tailwindcss`, set up by `create-next-app --tailwind`) | Utility classes in components; colours and fonts in `app/globals.css`. Agreed by both developers on 2026-12-17 |
 
 ## Local Development
 
@@ -121,6 +122,7 @@ Kept in `.env` (never committed); names documented in `.env.example`:
 ## Known Risks
 
 - Gemini terms: on the free API tier Google may use prompts and outputs to improve its products. Before sending real classmates' materials in the pilot, use a paid-tier key or seeded demo materials only.
+  - Decided 2026-12-17: the pilot uses only the openly licensed OpenStax demo PDFs (`data/demo/`); participants don't upload their own files. Then Gemini only receives public textbook passages and concept names, so the free tier is acceptable. If it hits a rate limit, the fix screen shows its fallback text; the passage and page still come from the database. Using real classmate PDFs would need a paid-tier key first.
 - PyMuPDF's AGPL license (see above).
 - Gemini availability during the live demo: the critical path must not depend on live generation (`CLAUDE.md` section 15). Cache explanations for the demo topics.
 

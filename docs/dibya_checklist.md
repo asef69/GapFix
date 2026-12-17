@@ -7,9 +7,9 @@ Tick a box only after the step is done **and verified**. Changes from the origin
 
 ## Decisions to settle first
 
-- [ ] Agree concept IDs (C1) with Asef: `linear_equations`, `systems_of_equations`, `factoring`, `quadratic_formula`, `completing_square`
-- [ ] **(change)** Questions per concept in PROVE IT and each retest: **4–5** (2 gives only 0/50/100%, so the 60–79 band is unreachable). Final number: ____
-- [ ] Put that number in `mastery/config.py` (configurable)
+- [x] Agree concept IDs (C1) with Asef: `linear_equations`, `systems_of_equations`, `factoring`, `quadratic_formula`, `completing_square` — Asef's retrieval reads this list (C1)
+- [x] **(change)** Questions per concept in PROVE IT and each retest: **4–5** (2 gives only 0/50/100%, so the 60–79 band is unreachable). Final number: **5**
+- [x] Put that number in `mastery/config.py` (configurable) — `prove: 5`, `retest: 5`; the 60% "Needs reinforcement" band showed up in the browser run
 - [x] Confirm with Asef that his Day 0 (db session, `get_current_student()`, error format, routers registered) is on `rough` before starting Day 2 — on `rough` at 481226a; C3 `get_gap()` confirmed
 
 ---
@@ -32,11 +32,11 @@ Tick a box only after the step is done **and verified**. Changes from the origin
 - [x] Placeholder pages: `/retest/[gapId]`, `/progress`
 - [x] HelpPanel slot (C7) on practice page behind `NEXT_PUBLIC_ENABLE_HELPER`
 - [x] `backend/app/concepts/concepts.py` (C1): IDs, names, textbook-language descriptions, prerequisites
-- [ ] Record "Tailwind CSS" in `docs/TECH_DECISIONS.md` (shared file: only after Asef agrees)
+- [x] Record "Tailwind CSS" in `docs/TECH_DECISIONS.md` (shared file: only after Asef agrees) — Asef agreed 2026-12-17
 - [x] `npm run dev` renders landing
 - [x] `npx tsc --noEmit` passes
 - [x] `npm run lint` passes
-- [ ] Commit, merge into `rough`, tell Asef
+- [x] Commit, merge into `rough`, tell Asef — on `rough` since 04e64ec
 
 ---
 
@@ -111,7 +111,7 @@ Tick a box only after the step is done **and verified**. Changes from the origin
 - [x] Answer without confidence → 409
 - [x] PROVE IT never repeats a practice fingerprint
 - [x] Correctness hidden until PROVE IT completes
-- [ ] **Done:** can click from landing to end of PROVE IT with real stored attempts — API path verified on a live server; browser click-through still to do
+- [x] **Done:** can click from landing to end of PROVE IT with real stored attempts — browser click-through on `rough` (2026-12-17), mouse and keyboard-only
 
 ---
 
@@ -152,8 +152,8 @@ Tick a box only after the step is done **and verified**. Changes from the origin
 
 ### Integration (with Asef, on `rough`)
 - [x] Delete evidence stub, use Asef's real `/fix/{gapId}` — no stub was needed; gap map links to Asef's `/fix/{gapId}`
-- [ ] Full loop works: upload → PROVE IT → gap map → fix → retest — PROVE IT → Asef's remediation (real C3) → retest → progress verified in a merged test copy; upload + real PDF and the `rough` merge still to do
-- [ ] **Done:** loop works with no manual database edits
+- [x] Full loop works: upload → PROVE IT → gap map → fix → retest — browser run on `rough` at 55bdec9 (2026-12-17), production build, fresh database: real PDF upload → warm-up → practice → PROVE IT → results → gap map → fix (cited page, and the honest "no reliable page" case) → retest → progress, once with the mouse and once keyboard-only
+- [x] **Done:** loop works with no manual database edits
 
 ---
 
@@ -164,34 +164,48 @@ Tick a box only after the step is done **and verified**. Changes from the origin
 - [ ] Pilot: 5–8 classmates run through the full loop — protocol in `docs/eval/pilot_eval.md`
 - [ ] Pilot data recorded: practice score, confidence, PROVE IT score, confidence gap, retest score, improvement — `scripts/pilot_report.py` builds the table from the database
 - [ ] `docs/eval/pilot_eval.md`: labeled "preliminary prototype study", no significance claims, no personal data — protocol written; results after the pilot
-- [ ] Checked with Asef on Gemini free-tier risk before using real classmate PDFs
+- [x] Checked with Asef on Gemini free-tier risk before using real classmate PDFs — decided 2026-12-17: the pilot uses only the OpenStax demo PDFs, never participants' own files, so a free-tier key is acceptable (see `docs/TECH_DECISIONS.md`, Known Risks)
 - [x] `deploy/backend.Dockerfile` (uv sync, pre-downloads embedding model) — written; not built (no Docker on this machine)
 - [x] `deploy/frontend.Dockerfile` (`output: "standalone"`) — written; not built (no Docker on this machine)
 - [x] `deploy/docker-compose.yml` (frontend, backend, one volume for the SQLite file + `uploads/` + `vector_store/`) — written; not built (no Docker on this machine)
 - [x] Docker wraps the same commands used locally (no Docker-only behavior)
-- [ ] Demo rehearsal with Asef #1
+- [ ] Build and test both images — still not built: Asef's machine has no Docker either (checked 2026-12-17; WSL Ubuntu has none, installing needs sudo). Options: Docker Desktop, Docker Engine in WSL, or a CI build
+- [ ] Demo rehearsal with Asef #1 — before it: the demo path ran clean twice on a production build (`next build` + `next start`); `seed_demo_student.py seed --rehearse` and `cheatsheet` work on the merged code
 - [ ] Demo rehearsal with Asef #2
 
 ---
 
 ## Gate before EVERY merge into `rough`
 
-- [ ] `uv run pytest tests/measure`
-- [ ] `npx tsc --noEmit`
-- [ ] `npm run lint`
-- [ ] Keyboard-only run-through works
-- [ ] Loading / error / empty states on every screen
+Last full pass: `rough` at 55bdec9, 2026-12-17 (boxes below are for that merge; untick for the next one).
+
+- [x] `uv run pytest tests/measure` — whole backend suite: 324 passed; `ruff check .` clean
+- [x] `npx tsc --noEmit`
+- [x] `npm run lint` — and `next build` clean
+- [x] Keyboard-only run-through works — see open issues below
+- [x] Loading / error / empty states on every screen — server down, unknown session/gap, not-PDF upload, no upload yet, no reliable page all checked; progress "No checks yet" exists in code but needs a fresh browser to see
 - [ ] Merged `rough` back into `dibya` afterwards
+
+Open issues found in that run (Dibya's files):
+- After a retest, the gap map still shows the old summary ("… needs work") and the old "Learning gap" badge next to "Cleared after retest". The progress page is right.
+- `start_phase` (`assessment/service.py`) fails when two requests for the same phase arrive together (UNIQUE constraint → 500). `next dev` sends two on first load (React StrictMode); the production build sends one. Catch the IntegrityError and return the session.
+- Focus drops to the page body after the warm-up's Finish, after the last retest answer and after "See my result"; the next Tab still reaches the next action. Move focus to the new heading.
+- Unknown retest or session pages offer only "Try again", which can't work on a 404. Add a link back.
+- "Skip practice and go to PROVE IT" still shows after practice is finished.
+- `pilot_report.py` and `seed_demo_student.py cheatsheet` crash or garble on Windows when output is piped or redirected ("→", "²"). Use `$env:PYTHONUTF8 = "1"` or call `sys.stdout.reconfigure(encoding="utf-8")` in the scripts.
+- Question variety: one PROVE IT had "x² - 4x + 12" and "x² - 4x + 8" (same template, only the constant changed), and the retest added "x² - 4x + 2". Fresh by fingerprint, but they look repeated.
 
 ---
 
 ## Final Definition of Done
 
-- [ ] Every question has concept_id, template_id, difficulty, question_type, params, correct_answer
-- [ ] Answers computed by SymPy, never the LLM; parser whitelisted and tested
-- [ ] PROVE IT questions fresh (unique fingerprints + different variants from practice)
-- [ ] Confidence required before an answer, enforced on the server
-- [ ] Thresholds configurable; levels shown with text + icon
-- [ ] Confidence gap shown as feedback, not blame
-- [ ] Retest uses unseen questions and updates mastery and progress
-- [ ] Keyboard-only run-through works; loading/error/empty states everywhere
+Checked 2026-12-17 on `rough` at 55bdec9 (browser run + the 79 questions it stored).
+
+- [x] Every question has concept_id, template_id, difficulty, question_type, params, correct_answer — none missing among the 79
+- [x] Answers computed by SymPy, never the LLM; parser whitelisted and tested — no Gemini import in `questions/`, `assessment/` or `mastery/`
+- [x] PROVE IT questions fresh (unique fingerprints + different variants from practice) — no fingerprint repeated for any student across warm-up, practice, PROVE IT and retests (see the variety note above)
+- [x] Confidence required before an answer, enforced on the server — answer box locked in the UI; 409 test
+- [x] Thresholds configurable; levels shown with text + icon — ✓ Cleared, ◐ Needs reinforcement, ○ Learning gap
+- [x] Confidence gap shown as feedback, not blame — "You felt 100% sure, you got 53% right … useful to know before an exam"
+- [x] Retest uses unseen questions and updates mastery and progress — 20% → 100% and 60% → 100% in the run; the gap map display lags (open issue above)
+- [x] Keyboard-only run-through works; loading/error/empty states everywhere — with the focus and 404 notes above
